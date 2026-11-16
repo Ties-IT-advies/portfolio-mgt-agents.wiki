@@ -140,9 +140,11 @@ _No appendices yet. Add lettered sections (A, B, …) for reference material tha
 
 <!-- OKR-level only. No individual tasks — those belong on the board. Link each OKR to its tracking issue. -->
 
-| # | OKR | Link | Status |
-|---|-----|------|--------|
-| 1 | _to be filed_ | | open |
+| OKR | Verification criteria |
+|-----|------------------------|
+| [OKR 1 — Every project idea is assessed, classified and summarized for the Board (#28)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/28) | Template revision, V1, V4, V7, V8, V9 |
+| [OKR 2 — Improvements arrive as tracked changes, no invented facts, nothing without approval (#29)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/29) | V5, V6 |
+| [OKR 3 — The system judges like the Portfolio Manager, no org data in the repo (#30)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/30) | V2, V3, V10, V11 |
 
 ---
 
