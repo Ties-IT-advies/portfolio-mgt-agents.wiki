@@ -1,0 +1,153 @@
+_Saga type: new-product. Status: open. Filed: 2026-11-16._
+_Source issue: none — originated in a Hall saga design session with the Portfolio Manager._
+
+---
+
+## Design Doc
+
+### Problem
+
+Submitters write project ideas in the Dutch Word template (*ProjectIdee*) in widely varying ways: some lack a sound business case, some are incomplete, objectives are often not SMART, and the written Dutch is sometimes poor. The template itself does not ask for strategic contribution, departments involved, or complexity — the very criteria the Portfolio Board decides on. Today the Portfolio Manager catches all of this by hand, in feedback rounds by email, before an idea is fit for a Board decision.
+
+**Affected:**
+- **Submitter** ((project) manager) — learns what is missing only after the Portfolio Manager's review, and depends on their availability.
+- **Portfolio Manager** — carries the full quality check and every feedback round alone.
+- **Portfolio Board member** — needs an idea they can decide on without knowing the details, and cannot reliably judge whether it belongs in the portfolio.
+
+**Success horizon:** the system demonstrably assesses, classifies and improves anonymized project ideas the way the Portfolio Manager would. Going live on real ideas then depends only on the confidentiality decision — not on further build work.
+
+### Scope
+
+**In scope:**
+1. The Portfolio Manager runs an assessment of a submitted project idea (`.docx`, Dutch template) from Claude Code.
+2. Assessment per template field: completeness, clarity, SMART objective, business case, contribution per strategic goal, Dutch language quality — proportionate to the Idea phase (estimates and bandwidths are acceptable).
+3. Uncertainty rule: explained uncertainty → **Point of Attention** (carried to the Board); unexplained gap → **Insufficient** + question to the submitter.
+4. Classification recommendation — *not a project* / *normal project* / *portfolio project* — with evidence per criterion; the Portfolio Manager confirms.
+5. Proposed text improvements as Word tracked changes + comments; the Portfolio Manager accepts/rejects in Word. No invented facts.
+6. A separate Board advice (≤ 1 page) per idea.
+7. Template revision: new *ProjectIdee* version with three added fields.
+
+**Out of scope:**
+- Submitter self-check (explicitly the next cycle).
+- Resolving confidentiality, and running the system on real, non-anonymized ideas.
+- Later gates (Definition → Closure), the other five advisors, and the meta-agent orchestrator.
+- The Board's Go/No-Go decision itself (DEC-001).
+- Workflow integration (email, SharePoint), dashboards, portfolio reporting.
+
+**Dependencies:**
+- Strategic goals: the *Strategic Assessment Framework* in `docs/prd/agent-specifications.md` (Project Idea Advisor) is used as-is.
+- The current Word template (held locally by the Portfolio Manager, not in the repo).
+- ≥ 5 recent project ideas, anonymized by hand by the Portfolio Manager, plus the feedback sent on them at the time — the calibration set.
+- For go-live only: a confidentiality decision on sending project ideas to an LLM.
+
+**Risks:**
+- **Confidentiality** — project ideas carry budgets, names and plans. Mitigated this cycle by anonymized data only; unresolved for go-live.
+- **Inconsistency** — the same idea assessed differently on reruns destroys trust. Mitigated by fixed rubric, structured output and V4.
+- **Rewrite drift** — improvements that change the submitter's meaning or hide empty content behind polished text. Mitigated by the no-invented-facts rule (V5) and tracked-change approval (V6).
+- **Org data leaking into this public repo** — mitigated by keeping org config and calibration data local (V11).
+- **Calibration distortion** — hand anonymization that also "fixes" an idea's weaknesses invalidates the Portfolio Manager's past feedback as ground truth. Weaknesses must be preserved.
+
+### Use cases
+
+| Actor | Action | Success criterion |
+|-------|--------|-------------------|
+| Portfolio Manager | Runs an assessment on a received `.docx` | Every template field rated Sufficient / Point of Attention / Insufficient, each with a quoted reason from the document, all in Dutch |
+| Portfolio Manager | Reviews proposed improvements | Accepts or rejects each change individually in Word; nothing changes without acceptance |
+| Portfolio Manager | Confirms the classification | Sees a recommendation (not a project / normal / portfolio) with evidence per criterion and records their own call |
+| Submitter | Receives the improved document | Sees every change and every open question in Word, without separate explanation |
+| Portfolio Board member | Reads the advice on an idea | Can decide from ≤ 1 page, with points of attention listed separately, without reading the full idea |
+| Portfolio Manager | Corrects the system's assessment | The correction is recorded as a calibration case; agreement becomes measurable |
+
+### System design
+
+```mermaid
+flowchart TD
+    A[Submitter sends ProjectIdee.docx] --> B[Portfolio Manager starts assessment in Claude Code]
+    B --> C[Read docx: header + fields]
+    C --> D{Template version?}
+    D -->|old, 9 fields| E[Missing fields become questions]
+    D -->|new, 12 fields| F[Assess per field]
+    E --> F
+    F --> G[Classification recommendation<br/>+ strategic contribution per goal]
+    G --> H[Tracked changes + comments<br/>written to a copy of the docx]
+    H --> I{Portfolio Manager reviews in Word}
+    I -->|accept / reject per change| J[Improved docx back to submitter]
+    I -->|corrects assessment| K[Calibration case recorded locally]
+    J --> L{Complete?}
+    L -->|no| A
+    L -->|yes| M[Board advice: max 1 page<br/>+ points of attention]
+```
+
+**1. Agent Skill, not an application.** The core is runtime-independent: an assessment rubric (fields, SMART check, strategic goals, classification rules), fixed Dutch prompts with structured output, and `.docx` read/write scripts. It runs in Claude Code now and can later sit behind claude.ai or a thin web front end for the submitter cycle without rework. *Tradeoff:* no polished UI — acceptable for one Portfolio Manager, not for many submitters; that is the next cycle's problem.
+
+**2. Proposals as Word tracked changes + comments.** Improvements are written as tracked changes in a copy of the submitted document; questions and points of attention go into comments. The Portfolio Manager approves with Accept/Reject in Word — approval happens where the document lives. *Tradeoff:* generating tracked changes is more involved than writing a fresh document; worth it for auditability and submitter ownership.
+
+**Rewrite rule:** the system may restructure, clarify, make objectives SMART and correct the Dutch. It never introduces facts — no amounts, dates, numbers, benefits or names absent from the original. Missing facts become comment questions to the submitter.
+
+**3. Board advice as a separate document.** The idea belongs to the submitter; the assessment belongs to the system and the Portfolio Manager. The advice holds: summary, classification with evidence, strategic contribution per goal, points of attention.
+
+**4. Classification rules.**
+
+| Level | Criteria |
+|---|---|
+| Not a project | Part of a department's day-to-day work; no change; single department |
+| Normal project | Change, outside day-to-day work; involves multiple departments |
+| Portfolio project | A project that additionally contributes to the strategic goals and has high complexity and/or high risk. Investment above a configurable threshold strengthens the case but is not required |
+
+Strategic contribution, complexity and risk are the primary criteria; investment is secondary. "High" complexity and risk are not thresholded: the system gives a reasoned recommendation, the Portfolio Manager decides. Corrections feed calibration, from which thresholds may emerge in a later cycle.
+
+**5. Organization data outside the repo.** This repo is public. It holds only the generic system: rubric, prompts, scripts, the spec's strategic goals as defaults, and synthetic fixtures. Real templates, anonymized calibration ideas, the investment threshold and the term denylist live in a local config folder of the Portfolio Manager.
+
+**6. Calibration set.** Local only (anonymized real ideas remain traceable by subject matter). Each calibration case = anonymized idea + the Portfolio Manager's original verdict per field and classification. A local calibration command reports agreement (V2, V3). CI (`./check`) runs only synthetic fixtures (V1, V4–V9).
+
+**7. Template revision.** New *ProjectIdee* version adds *Strategische bijdrage* (strategic goals as checklist + short explanation), *Betrokken afdelingen*, and *Complexiteit*. The Markdown template in `templates/` mirrors it; the change is logged in the Decision Log per `CLAUDE.md`. The system recognizes both versions.
+
+**8. No orchestrator yet.** With a single phase there is nothing to orchestrate. DEC-002 (REVISED) stands; the orchestrator arrives with the second phase. This defers, it does not contradict.
+
+**Rejected alternatives:**
+- *Web app first* — too much build for one user; freezes UX before calibration has taught anything.
+- *Microsoft 365 Copilot / Word add-in* — licensing and deployment coupling; hard to test in CI.
+- *Rewrite into a fresh document* — loses visibility of what changed and blurs submitter ownership.
+- *Thresholds for complexity and risk* — no basis yet; recommendation + human decision instead.
+- *Claude anonymizing the calibration ideas* — would send un-anonymized content to the LLM, i.e. pre-empt the deferred confidentiality decision.
+
+**Open points:**
+- Confidentiality of real project ideas — deferred to a later cycle or separate track; blocks go-live, not this build.
+
+### Verification criteria
+
+| # | Criterion | How to prove |
+|---|-----------|---------------|
+| V1 | Complete assessment: every template field (9 old / 12 new) gets a rating with quoted evidence | Automated schema validation of output on all fixtures |
+| V2 | Agreement with the Portfolio Manager: field ratings match their original verdict in ≥ 80% of fields, with zero fields they judged insufficient rated Sufficient | Local calibration run on ≥ 5 anonymized ideas |
+| V3 | Classification matches the Portfolio Manager's judgement in ≥ 80% of calibration ideas, with evidence per criterion | Local calibration run |
+| V4 | Consistency: the same idea assessed 3 times yields identical ratings and classification | Automated repeat-run test in `./check` on synthetic fixtures |
+| V5 | No invented facts: no tracked insertion contains an amount, date, number or name absent from the original | Automated: extract values from insertions, verify against source text |
+| V6 | Nothing changes without approval: output contains only tracked changes and comments; Reject All restores the original text exactly | Automated: reject all → text-compare with original |
+| V7 | Uncertainty rule: explained uncertainty → Point of Attention; unexplained → Insufficient + comment question | Automated: synthetic fixtures for both cases |
+| V8 | Both template versions recognized; fields missing from the old version become questions | Automated: one fixture per version |
+| V9 | Board advice ≤ 400 words, containing classification, strategic contribution per goal, and points of attention | Automated length/section check; content judged in calibration run |
+| V10 | Improvement quality: the Portfolio Manager accepts ≥ 70% of proposed changes on calibration ideas | Acceptance count in Word during calibration review |
+| V11 | No organization data in the repo | Local pre-push scan against the Portfolio Manager's term denylist |
+
+### Appendix
+
+_No appendices yet. Add lettered sections (A, B, …) for reference material that supports the design but does not belong in the main doc._
+
+---
+
+## Plan
+
+<!-- OKR-level only. No individual tasks — those belong on the board. Link each OKR to its tracking issue. -->
+
+| # | OKR | Link | Status |
+|---|-----|------|--------|
+| 1 | _to be filed_ | | open |
+
+---
+
+## Bug Fixes
+
+<!-- Flat list. No dated headers. One entry per fix: **Title** — one-sentence description. ([#N](link)) -->
+
+_No bug fixes filed yet._
