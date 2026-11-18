@@ -1,4 +1,4 @@
-_Saga type: new-product. Status: open. Filed: 2026-11-16._
+_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12)._
 _Source issue: none — originated in a Hall saga design session with the Portfolio Manager._
 
 ---
@@ -19,16 +19,18 @@ Submitters write project ideas in the Dutch Word template for project ideas (*Pr
 ### Scope
 
 **In scope:**
-1. The Portfolio Manager runs an assessment of a submitted project idea (`.docx`, Dutch template) from Claude Code.
-2. Assessment per template field: completeness, clarity, SMART objective, business case, contribution per strategic goal, Dutch language quality — proportionate to the Idea phase (estimates and bandwidths are acceptable).
+1. The Portfolio Manager runs an assessment of a submitted project idea (`.docx`; the Dutch template today) from Claude Code.
+2. Assessment per template field: completeness, clarity, SMART objective, business case, contribution per strategic goal, language quality in the document's language — proportionate to the Idea phase (estimates and bandwidths are acceptable).
 3. Uncertainty rule: explained uncertainty → **Point of Attention** (carried to the Board); unexplained gap → **Insufficient** + question to the submitter.
 4. Classification recommendation — *not a project* / *normal project* / *portfolio project* — with evidence per criterion; the Portfolio Manager confirms.
 5. Proposed text improvements as Word tracked changes + comments; the Portfolio Manager accepts/rejects in Word. No invented facts.
 6. A separate Board advice (≤ 1 page) per idea.
 7. Template revision: new Project Idea template version with three added fields.
+8. Localization seam: English is the project's canonical language. Rubric, prompts and fixed output text are English-source and resolve from locale files (`en` canonical, `nl` the first translation). Output follows the language of the submitted document.
 
 **Out of scope:**
 - Submitter self-check (explicitly the next cycle).
+- Full user-facing localization: language choice per agent, localized versions of the other templates, translation-completeness checks for later gates (next cycle, with the submitter self-check).
 - Resolving confidentiality, and running the system on real, non-anonymized ideas.
 - Later gates (Definition → Closure), the other five advisors, and the meta-agent orchestrator.
 - The Board's Go/No-Go decision itself (DEC-001).
@@ -51,7 +53,7 @@ Submitters write project ideas in the Dutch Word template for project ideas (*Pr
 
 | Actor | Action | Success criterion |
 |-------|--------|-------------------|
-| Portfolio Manager | Runs an assessment on a received `.docx` | Every template field rated Sufficient / Point of Attention / Insufficient, each with a quoted reason from the document, all in Dutch |
+| Portfolio Manager | Runs an assessment on a received `.docx` | Every template field rated Sufficient / Point of Attention / Insufficient, each with a quoted reason from the document, in the document's language |
 | Portfolio Manager | Reviews proposed improvements | Accepts or rejects each change individually in Word; nothing changes without acceptance |
 | Portfolio Manager | Confirms the classification | Sees a recommendation (not a project / normal / portfolio) with evidence per criterion and records their own call |
 | Submitter | Receives the improved document | Sees every change and every open question in Word, without separate explanation |
@@ -78,11 +80,11 @@ flowchart TD
     L -->|yes| M[Board advice: max 1 page<br/>+ points of attention]
 ```
 
-**1. Agent Skill, not an application.** The core is runtime-independent: an assessment rubric (fields, SMART check, strategic goals, classification rules), fixed Dutch prompts with structured output, and `.docx` read/write scripts. It runs in Claude Code now and can later sit behind claude.ai or a thin web front end for the submitter cycle without rework. *Tradeoff:* no polished UI — acceptable for one Portfolio Manager, not for many submitters; that is the next cycle's problem.
+**1. Agent Skill, not an application.** The core is runtime-independent: an assessment rubric (fields, SMART check, strategic goals, classification rules), fixed English-source prompts with locale files and structured output, and `.docx` read/write scripts. It runs in Claude Code now and can later sit behind claude.ai or a thin web front end for the submitter cycle without rework. *Tradeoff:* no polished UI — acceptable for one Portfolio Manager, not for many submitters; that is the next cycle's problem.
 
 **2. Proposals as Word tracked changes + comments.** Improvements are written as tracked changes in a copy of the submitted document; questions and points of attention go into comments. The Portfolio Manager approves with Accept/Reject in Word — approval happens where the document lives. *Tradeoff:* generating tracked changes is more involved than writing a fresh document; worth it for auditability and submitter ownership.
 
-**Rewrite rule:** the system may restructure, clarify, make objectives SMART and correct the Dutch. It never introduces facts — no amounts, dates, numbers, benefits or names absent from the original. Missing facts become comment questions to the submitter.
+**Rewrite rule:** the system may restructure, clarify, make objectives SMART and correct the language. It never introduces facts — no amounts, dates, numbers, benefits or names absent from the original. Missing facts become comment questions to the submitter.
 
 **3. Board advice as a separate document.** The idea belongs to the submitter; the assessment belongs to the system and the Portfolio Manager. The advice holds: summary, classification with evidence, strategic contribution per goal, points of attention.
 
@@ -100,15 +102,19 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 
 **6. Calibration set.** Local only (anonymized real ideas remain traceable by subject matter). Each calibration case = anonymized idea + the Portfolio Manager's original verdict per field and classification. A local calibration command reports agreement (V2, V3). CI (`./check`) runs only synthetic fixtures (V1, V4–V9).
 
-**7. Template revision.** The new Project Idea template version adds Strategic contribution (*Strategische bijdrage*; strategic goals as checklist + short explanation), Departments involved (*Betrokken afdelingen*), and Complexity (*Complexiteit*). The Markdown template in `templates/` mirrors it; the change is logged in the Decision Log per `CLAUDE.md`. The system recognizes both versions.
+**7. Template revision.** The new Project Idea template version adds Strategic contribution (*Strategische bijdrage*; strategic goals as checklist + short explanation), Departments involved (*Betrokken afdelingen*), and Complexity (*Complexiteit*). The Markdown template in `templates/` mirrors it; the change is logged in the Decision Log per `CLAUDE.md`. The system recognizes both versions. The Dutch field labels are resolved through the `nl` locale, not hard-coded.
 
 **8. No orchestrator yet.** With a single phase there is nothing to orchestrate. DEC-002 (REVISED) stands; the orchestrator arrives with the second phase. This defers, it does not contradict.
+
+**9. Localization seam.** English is canonical: the rubric, prompts, and fixed output text (rating names, comment framing, Board advice headings) are written in English and every user-facing string resolves from a locale file. `nl` is the first translation and must be key-complete. The language of the submitted document is detected (or declared by the Portfolio Manager), and all output for it is in that language: assessment, tracked changes, comments and Board advice. Language must not change the judgement. *Tradeoff:* one extra layer now, instead of tearing out Dutch-only prompts when submitters arrive in the next cycle.
 
 **Rejected alternatives:**
 - *Web app first* — too much build for one user; freezes UX before calibration has taught anything.
 - *Microsoft 365 Copilot / Word add-in* — licensing and deployment coupling; hard to test in CI.
 - *Rewrite into a fresh document* — loses visibility of what changed and blurs submitter ownership.
 - *Thresholds for complexity and risk* — no basis yet; recommendation + human decision instead.
+- *Dutch-only prompts and output* — fastest for this cycle, but locks the agents to one language and forces a rework when other users arrive.
+- *Full localization now* — language choice per agent and localized templates belong with the submitter cycle; building them now widens the saga with no user to validate them.
 - *Claude anonymizing the calibration ideas* — would send un-anonymized content to the LLM, i.e. pre-empt the deferred confidentiality decision.
 
 **Open points:**
@@ -129,6 +135,7 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 | V9 | Board advice ≤ 400 words, containing classification, strategic contribution per goal, and points of attention | Automated length/section check; content judged in calibration run |
 | V10 | Improvement quality: the Portfolio Manager accepts ≥ 70% of proposed changes on calibration ideas | Acceptance count in Word during calibration review |
 | V11 | No organization data in the repo | Local pre-push scan against the Portfolio Manager's term denylist |
+| V12 | Localization: every user-facing string resolves from a locale file, `nl` has every `en` key; a Dutch document gets Dutch output and an English document English output; the same synthetic idea in `en` and `nl` gets identical ratings and classification | Automated in `./check`: locale key-parity check, no hard-coded user-facing strings, paired `en`/`nl` fixtures |
 
 ### Appendix
 
@@ -142,7 +149,7 @@ _No appendices yet. Add lettered sections (A, B, …) for reference material tha
 
 | OKR | Verification criteria |
 |-----|------------------------|
-| [OKR 1 — Every project idea is assessed, classified and summarized for the Board (#28)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/28) | Template revision, V1, V4, V7, V8, V9 |
+| [OKR 1 — Every project idea is assessed, classified and summarized for the Board (#28)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/28) | Template revision, V1, V4, V7, V8, V9, V12 |
 | [OKR 2 — Improvements arrive as tracked changes, no invented facts, nothing without approval (#29)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/29) | V5, V6 |
 | [OKR 3 — The system judges like the Portfolio Manager, no org data in the repo (#30)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/30) | V2, V3, V10, V11 |
 
