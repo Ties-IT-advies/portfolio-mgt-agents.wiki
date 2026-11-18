@@ -7,7 +7,7 @@ _Source issue: none — originated in a Hall saga design session with the Portfo
 
 ### Problem
 
-Submitters write project ideas in the Dutch Word template (*ProjectIdee*) in widely varying ways: some lack a sound business case, some are incomplete, objectives are often not SMART, and the written Dutch is sometimes poor. The template itself does not ask for strategic contribution, departments involved, or complexity — the very criteria the Portfolio Board decides on. Today the Portfolio Manager catches all of this by hand, in feedback rounds by email, before an idea is fit for a Board decision.
+Submitters write project ideas in the Dutch Word template for project ideas (*ProjectIdee*) in widely varying ways: some lack a sound business case, some are incomplete, objectives are often not SMART, and the written Dutch is sometimes poor. The template itself does not ask for strategic contribution, departments involved, or complexity — the very criteria the Portfolio Board decides on. Today the Portfolio Manager catches all of this by hand, in feedback rounds by email, before an idea is fit for a Board decision.
 
 **Affected:**
 - **Submitter** ((project) manager) — learns what is missing only after the Portfolio Manager's review, and depends on their availability.
@@ -25,7 +25,7 @@ Submitters write project ideas in the Dutch Word template (*ProjectIdee*) in wid
 4. Classification recommendation — *not a project* / *normal project* / *portfolio project* — with evidence per criterion; the Portfolio Manager confirms.
 5. Proposed text improvements as Word tracked changes + comments; the Portfolio Manager accepts/rejects in Word. No invented facts.
 6. A separate Board advice (≤ 1 page) per idea.
-7. Template revision: new *ProjectIdee* version with three added fields.
+7. Template revision: new Project Idea template version with three added fields.
 
 **Out of scope:**
 - Submitter self-check (explicitly the next cycle).
@@ -62,7 +62,7 @@ Submitters write project ideas in the Dutch Word template (*ProjectIdee*) in wid
 
 ```mermaid
 flowchart TD
-    A[Submitter sends ProjectIdee.docx] --> B[Portfolio Manager starts assessment in Claude Code]
+    A[Submitter sends project idea .docx] --> B[Portfolio Manager starts assessment in Claude Code]
     B --> C[Read docx: header + fields]
     C --> D{Template version?}
     D -->|old, 9 fields| E[Missing fields become questions]
@@ -100,7 +100,7 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 
 **6. Calibration set.** Local only (anonymized real ideas remain traceable by subject matter). Each calibration case = anonymized idea + the Portfolio Manager's original verdict per field and classification. A local calibration command reports agreement (V2, V3). CI (`./check`) runs only synthetic fixtures (V1, V4–V9).
 
-**7. Template revision.** New *ProjectIdee* version adds *Strategische bijdrage* (strategic goals as checklist + short explanation), *Betrokken afdelingen*, and *Complexiteit*. The Markdown template in `templates/` mirrors it; the change is logged in the Decision Log per `CLAUDE.md`. The system recognizes both versions.
+**7. Template revision.** The new Project Idea template version adds Strategic contribution (*Strategische bijdrage*; strategic goals as checklist + short explanation), Departments involved (*Betrokken afdelingen*), and Complexity (*Complexiteit*). The Markdown template in `templates/` mirrors it; the change is logged in the Decision Log per `CLAUDE.md`. The system recognizes both versions.
 
 **8. No orchestrator yet.** With a single phase there is nothing to orchestrate. DEC-002 (REVISED) stands; the orchestrator arrives with the second phase. This defers, it does not contradict.
 
