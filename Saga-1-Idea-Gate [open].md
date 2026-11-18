@@ -139,7 +139,15 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 
 ### Appendix
 
-_No appendices yet. Add lettered sections (A, B, …) for reference material that supports the design but does not belong in the main doc._
+#### A. Field registry files (design point 7)
+
+The field registry introduced by this saga's template revision (#46) lives at:
+
+- `skill/idea-gate/fields.yaml` — machine-readable ordered field list: `id`, `section`, `versions`, `guidance` (English).
+- `skill/idea-gate/locales/en.yaml` — English labels and guidance per field; `strategic_contribution.objectives` holds the Strategic Assessment Framework objective list (12 objectives in 3 groups).
+- `skill/idea-gate/locales/nl.yaml` — Dutch labels and guidance; key-complete against `en`. v9 guidance verbatim from the source Word template; v12 guidance written in the same style. Strategic objectives remain in English pending a Dutch translation of `docs/prd/agent-specifications.md`.
+
+Decision: DEC-006. Assessment rubrics, `.docx` fixtures, and future localization work read from these files; labels are never hard-coded elsewhere.
 
 ---
 
