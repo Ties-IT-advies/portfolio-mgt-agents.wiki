@@ -1,4 +1,4 @@
-_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12)._
+_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12)._
 _Source issue: none — originated in a Hall saga design session with the Portfolio Manager._
 
 ---
@@ -100,7 +100,7 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 
 **5. Organization data outside the repo.** This repo is public. It holds only the generic system: rubric, prompts, scripts, the spec's strategic goals as defaults, and synthetic fixtures. Real templates, anonymized calibration ideas, the investment threshold and the term denylist live in a local config folder of the Portfolio Manager.
 
-**6. Calibration set.** Local only (anonymized real ideas remain traceable by subject matter). Each calibration case = anonymized idea + the Portfolio Manager's original verdict per field and classification. A local calibration command reports agreement (V2, V3). CI (`./check`) runs only synthetic fixtures (V1, V4–V9).
+**6. Calibration set.** Local only (anonymized real ideas remain traceable by subject matter). Each calibration case = anonymized idea + the Portfolio Manager's original verdict per field and classification. A local calibration command reports agreement (V2, V3). `./check` (and so CI) is offline and deterministic: scripts, validators and committed synthetic fixtures, no model calls. `./eval` runs the skill on the synthetic fixtures using the Portfolio Manager's own Claude Code login and verifies the model-dependent criteria (V1, V4, the paired-fixture part of V12); CI never runs it. Which of V5–V9 need `./eval` is settled when their KRs are decomposed. *(Amended 2026-11-19.)*
 
 **7. Template revision.** The new Project Idea template version adds Strategic contribution (*Strategische bijdrage*; strategic goals as checklist + short explanation), Departments involved (*Betrokken afdelingen*), and Complexity (*Complexiteit*). The Markdown template in `templates/` mirrors it; the change is logged in the Decision Log per `CLAUDE.md`. The system recognizes both versions. The Dutch field labels are resolved through the `nl` locale, not hard-coded.
 
@@ -124,10 +124,10 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 
 | # | Criterion | How to prove |
 |---|-----------|---------------|
-| V1 | Complete assessment: every template field (9 old / 12 new) gets a rating with quoted evidence | Automated schema validation of output on all fixtures |
+| V1 | Complete assessment: every template field (9 old / 12 new) gets a rating with quoted evidence | Automated in `./eval`: schema validation of the skill's output on all fixtures (100% valid) |
 | V2 | Agreement with the Portfolio Manager: field ratings match their original verdict in ≥ 80% of fields, with zero fields they judged insufficient rated Sufficient | Local calibration run on ≥ 5 anonymized ideas |
 | V3 | Classification matches the Portfolio Manager's judgement in ≥ 80% of calibration ideas, with evidence per criterion | Local calibration run |
-| V4 | Consistency: the same idea assessed 3 times yields identical ratings and classification | Automated repeat-run test in `./check` on synthetic fixtures |
+| V4 | Consistency: the same idea assessed 3 times yields identical ratings and classification | Automated repeat-run test in `./eval` on synthetic fixtures |
 | V5 | No invented facts: no tracked insertion contains an amount, date, number or name absent from the original | Automated: extract values from insertions, verify against source text |
 | V6 | Nothing changes without approval: output contains only tracked changes and comments; Reject All restores the original text exactly | Automated: reject all → text-compare with original |
 | V7 | Uncertainty rule: explained uncertainty → Point of Attention; unexplained → Insufficient + comment question | Automated: synthetic fixtures for both cases |
@@ -135,7 +135,7 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 | V9 | Board advice ≤ 400 words, containing classification, strategic contribution per goal, and points of attention | Automated length/section check; content judged in calibration run |
 | V10 | Improvement quality: the Portfolio Manager accepts ≥ 70% of proposed changes on calibration ideas | Acceptance count in Word during calibration review |
 | V11 | No organization data in the repo | Local pre-push scan against the Portfolio Manager's term denylist |
-| V12 | Localization: every user-facing string resolves from a locale file, `nl` has every `en` key; a Dutch document gets Dutch output and an English document English output; the same synthetic idea in `en` and `nl` gets identical ratings and classification | Automated in `./check`: locale key-parity check, no hard-coded user-facing strings, paired `en`/`nl` fixtures |
+| V12 | Localization: every user-facing string resolves from a locale file, `nl` has every `en` key; a Dutch document gets Dutch output and an English document English output; the same synthetic idea in `en` and `nl` gets identical ratings and classification | Automated in `./check`: locale key-parity check, no hard-coded user-facing strings. Automated in `./eval`: paired `en`/`nl` fixtures get identical ratings |
 
 ### Appendix
 
