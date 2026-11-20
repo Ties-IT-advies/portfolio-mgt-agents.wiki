@@ -98,7 +98,7 @@ flowchart TD
 
 Strategic contribution, complexity and risk are the primary criteria; investment is secondary. "High" complexity and risk are not thresholded: the system gives a reasoned recommendation, the Portfolio Manager decides. Corrections feed calibration, from which thresholds may emerge in a later cycle.
 
-**5. Organization data outside the repo.** This repo is public. It holds only the generic system: rubric, prompts, scripts, the spec's strategic goals as defaults, and synthetic fixtures. Real templates, anonymized calibration ideas, the investment threshold and the term denylist live in a local config folder of the Portfolio Manager.
+**5. Organization data outside the repo.** This repo is public. It holds only the generic system: rubric, prompts, scripts, the spec's strategic goals as defaults, and synthetic fixtures. Real templates, anonymized calibration ideas, the investment threshold and the term denylist live in a local config folder of the Portfolio Manager. V11 is enforced at two levels: a local pre-push hook for contributor clones (#51 / PR #64), and a CI gate on every PR and push to `main` using an `ORG_DENYLIST` repository secret; CI output shows only file and line locations — matched terms never appear in the public log.
 
 **6. Calibration set.** Local only (anonymized real ideas remain traceable by subject matter). Each calibration case = anonymized idea + the Portfolio Manager's original verdict per field and classification. A local calibration command reports agreement (V2, V3). `./check` (and so CI) is offline and deterministic: scripts, validators and committed synthetic fixtures, no model calls. `./eval` runs the skill on the synthetic fixtures using the Portfolio Manager's own Claude Code login and verifies the model-dependent criteria (V1, V4, the paired-fixture part of V12); CI never runs it. Which of V5–V9 need `./eval` is settled when their KRs are decomposed. *(Amended 2026-11-19.)*
 
@@ -134,7 +134,7 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 | V8 | Both template versions recognized; fields missing from the old version become questions | Automated: one fixture per version |
 | V9 | Board advice ≤ 400 words, containing classification, strategic contribution per goal, and points of attention | Automated length/section check; content judged in calibration run |
 | V10 | Improvement quality: the Portfolio Manager accepts ≥ 70% of proposed changes on calibration ideas | Acceptance count in Word during calibration review |
-| V11 | No organization data in the repo | Local pre-push scan against the Portfolio Manager's term denylist |
+| V11 | No organization data in the repo | Local pre-push hook (contributor clones) + CI gate on every PR and push to `main` (`ORG_DENYLIST` secret); fork PRs warn only |
 | V12 | Localization: every user-facing string resolves from a locale file, `nl` has every `en` key; a Dutch document gets Dutch output and an English document English output; the same synthetic idea in `en` and `nl` gets identical ratings and classification | Automated in `./check`: locale key-parity check, no hard-coded user-facing strings. Automated in `./eval`: paired `en`/`nl` fixtures get identical ratings |
 
 ### Appendix
@@ -182,6 +182,15 @@ The evaluation harness introduced by #58 delivers KR 1.2 (V1) and lays the found
 Options: `--fixture <glob>` (subset of fixtures), `--runs N` (repeat each fixture N times; every run stored separately — the hook V4 / KR 1.3 builds on without comparison logic yet).
 
 Decision: DEC-007 (`./check` offline and deterministic; `./eval` model-driven and Portfolio-Manager-only; V1 and V4 verified via `./eval`, never CI).
+
+#### E. CI org-term gate (#68)
+
+V11 is enforced at two levels:
+
+- **Local pre-push hook** (#51 / PR #64): scans added lines and filenames on every push; uses `~/.portfolio-mgt-agents/denylist.txt`; contributors without a denylist are unblocked.
+- **CI gate** (this item): `scan_org_terms.py --all --locations-only --denylist-env ORG_DENYLIST` runs inside the `check` job on every PR and push to `main`. Output is locations only — matched terms never appear in the public log. Fork PRs receive no secret and warn only.
+
+The denylist loading (file and env) and hit-formatting helpers live in `org_terms_io.py`; `scan_org_terms.py` stays under 200 lines.
 
 ---
 
