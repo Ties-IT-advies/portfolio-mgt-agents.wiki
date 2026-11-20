@@ -210,7 +210,11 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 
 <!-- Flat list. No dated headers. One entry per fix: **Title** — one-sentence description. ([#N](link)) -->
 
-_No bug fixes filed yet._
+**Windows eval crash** — `extract_idea.py` stdout and all other CLI entry points now reconfigure to UTF-8 via a shared `cli_utils.py` helper, `extract_idea.py` adds `--out` to write answers without stdout, `run_eval.default_runner` passes `stdin=subprocess.DEVNULL`, and SKILL.md steps are rewritten as single `python skill/idea-gate/scripts/*` commands to match the headless allow-list. ([#72](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/72))
+
+#### G. Allow-list command shape constraint (#72)
+
+The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<name>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
 
 #### F. Paired en/nl fixture and `./eval --pairs` (#59)
 
