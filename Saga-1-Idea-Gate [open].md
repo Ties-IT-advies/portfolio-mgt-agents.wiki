@@ -160,6 +160,17 @@ Field lists are read from `fields.yaml` by version — no field ids hard-coded, 
 
 The answers input format is `{"fields": {"<id>": "<answer text>"}}` — the reader output expected from #56.
 
+#### C. idea-gate skill and rubric (#57)
+
+The agent skill introduced by #57 lives at:
+
+- `skill/idea-gate/SKILL.md` — the seven-step procedure: extract answers with `extract_idea.py`, detect language with `detect_language.py`, infer template version, rate every body field, write `<name>.assessment.json`, validate with `validate_assessment.py` (up to 2 retries), and render a Markdown results table. Rating values are stored as locale keys; all display text goes through `i18n.text()`.
+- `skill/idea-gate/rubric.md` — English-only: definitions of `sufficient`, `point_of_attention`, and `insufficient`; quote-selection rule (shortest verbatim excerpt that carries the evidence); reason-writing convention (document's language, ties finding to guidance criterion).
+
+Placeholder sections in `SKILL.md` mark KR 1.4 (uncertainty rule / V7), KR 1.5 (template-version detection), and KR 1.6 (classification) as not yet implemented.
+
+Discovery: `.claude/skills/idea-gate` is a symlink to `../../skill/idea-gate`. Claude Code resolves it on the first open of the repo and surfaces the skill automatically.
+
 ---
 
 ## Plan
