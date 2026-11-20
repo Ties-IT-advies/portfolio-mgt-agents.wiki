@@ -1,4 +1,4 @@
-_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12)._
+_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12); 2026-11-20 (eval harness `./eval` delivered: KR 1.2 verified via `./eval`, DEC-007)._
 _Source issue: none — originated in a Hall saga design session with the Portfolio Manager._
 
 ---
@@ -171,6 +171,18 @@ Placeholder sections in `SKILL.md` mark KR 1.4 (uncertainty rule / V7), KR 1.5 (
 
 Discovery: `.claude/skills/idea-gate` is a symlink to `../../skill/idea-gate`. Claude Code resolves it on the first open of the repo and surfaces the skill automatically.
 
+#### D. Eval harness: `./eval` and `run_eval.py` (#58)
+
+The evaluation harness introduced by #58 delivers KR 1.2 (V1) and lays the foundation for KR 1.3 (V4).
+
+- `eval` — executable shell entry point; calls `skill/idea-gate/scripts/run_eval.py "$@"`.
+- `skill/idea-gate/scripts/run_eval.py` — evaluation logic: discovers fixture `.docx` files, calls `claude -p "Assess <path>" --output-format json` for each (via `default_runner`), reads the resulting `<name>.assessment.json` and `<name>.answers.json`, runs `validate_assessment.validate()`, and writes results to `.eval-out/<timestamp>/`. Reports one line per fixture per run and a `V1: <passed>/<total> fixtures valid` summary; exits 1 unless 100% valid.
+- `tests/test_run_eval.py` — pytest tests with a fake runner returning canned JSON; no model calls, so `./check` and CI cover the harness logic.
+
+Options: `--fixture <glob>` (subset of fixtures), `--runs N` (repeat each fixture N times; every run stored separately — the hook V4 / KR 1.3 builds on without comparison logic yet).
+
+Decision: DEC-007 (`./check` offline and deterministic; `./eval` model-driven and Portfolio-Manager-only; V1 and V4 verified via `./eval`, never CI).
+
 ---
 
 ## Plan
@@ -179,7 +191,7 @@ Discovery: `.claude/skills/idea-gate` is a symlink to `../../skill/idea-gate`. C
 
 | OKR | Verification criteria |
 |-----|------------------------|
-| [OKR 1 — Every project idea is assessed, classified and summarized for the Board (#28)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/28) | Template revision, V1, V4, V7, V8, V9, V12 |
+| [OKR 1 — Every project idea is assessed, classified and summarized for the Board (#28)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/28) | Template revision, V1 (KR 1.2 — via `./eval`), V4, V7, V8, V9, V12 |
 | [OKR 2 — Improvements arrive as tracked changes, no invented facts, nothing without approval (#29)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/29) | V5, V6 |
 | [OKR 3 — The system judges like the Portfolio Manager, no org data in the repo (#30)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/30) | V2, V3, V10, V11 |
 
