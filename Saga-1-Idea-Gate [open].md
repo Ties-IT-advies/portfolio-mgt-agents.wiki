@@ -1,4 +1,4 @@
-_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12); 2026-11-20 (eval harness `./eval` delivered: KR 1.2 verified via `./eval`, DEC-007)._
+_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12); 2026-11-20 (eval harness `./eval` delivered: KR 1.2 verified via `./eval`, DEC-007); 2026-11-20 (paired en/nl fixture and `./eval --pairs`: V12 paired ratings delivered: #59)._
 _Source issue: none — originated in a Hall saga design session with the Portfolio Manager._
 
 ---
@@ -211,3 +211,14 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 <!-- Flat list. No dated headers. One entry per fix: **Title** — one-sentence description. ([#N](link)) -->
 
 _No bug fixes filed yet._
+
+#### F. Paired en/nl fixture and `./eval --pairs` (#59)
+
+The English fixture twin and pair comparison mode introduced by #59 deliver the paired-ratings part of V12.
+
+- `tests/fixtures/samples/sample-en.yaml` — English translation of `sample.yaml`; same facts, figures, hedges and omissions, with `locale: en` to select the English locale and `Project IDEA:` as the title prefix.
+- `tests/fixtures/pairs.yaml` — machine-readable list of language pairs: `nl` filename ↔ `en` filename.
+- `tests/fixtures/make_fixtures.py` — extended with per-sample locale support; samples with `locale: en` load `en.yaml` and use `Project IDEA:`; Dutch samples (no `locale` field) are unaffected and their fixtures remain byte-identical.
+- `skill/idea-gate/scripts/run_pairs.py` — pair comparison module: `run_pairs()` runs both fixtures, `compare_ratings()` returns per-field rating mismatches (quotes and reasons are not compared), `report_pairs()` prints mismatches and `V12 pairs: <identical>/<total>`, exits 1 on any mismatch.
+- `eval --pairs` — CLI flag; invokes `run_pairs.py` with `default_runner`; pairs sourced from `tests/fixtures/pairs.yaml`.
+- `tests/test_run_pairs.py` — 8 pytest tests with canned assessments covering identical ratings, single and multiple mismatches, runner errors, and report output; no model calls.
