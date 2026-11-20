@@ -149,6 +149,17 @@ The field registry introduced by this saga's template revision (#46) lives at:
 
 Decision: DEC-006. Assessment rubrics, `.docx` fixtures, and future localization work read from these files; labels are never hard-coded elsewhere.
 
+#### B. Assessment format and validator (#55)
+
+The assessment format introduced by #55 lives at:
+
+- `skill/idea-gate/assessment-format.md` — format specification: top-level keys, field entry keys, and the five validation rules.
+- `skill/idea-gate/scripts/validate_assessment.py` — validator: `validate(assessment, answers) -> list[str]`; exits 1 on violations, 0 when valid.
+
+Field lists are read from `fields.yaml` by version — no field ids hard-coded, so v9 is covered without change.
+
+The answers input format is `{"fields": {"<id>": "<answer text>"}}` — the reader output expected from #56.
+
 ---
 
 ## Plan
