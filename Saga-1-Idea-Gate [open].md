@@ -164,7 +164,7 @@ The answers input format is `{"fields": {"<id>": "<answer text>"}}` — the read
 
 The agent skill introduced by #57 lives at:
 
-- `skill/idea-gate/SKILL.md` — the seven-step procedure: extract answers with `extract_idea.py`, detect language with `detect_language.py`, infer template version, rate every body field, write `<name>.assessment.json`, validate with `validate_assessment.py` (up to 2 retries), and render a Markdown results table. Rating values are stored as locale keys; all display text goes through `i18n.text()`.
+- `skill/idea-gate/SKILL.md` — the seven-step procedure: extract answers with `extract_idea.py`, detect language with `detect_language.py`, infer template version, rate every body field, write `<dir>/<stem>.assessment.json` (the input path with `.docx` replaced, including the directory), validate with `validate_assessment.py` (up to 2 retries), and render a Markdown results table. Rating values are stored as locale keys; all display text goes through `i18n.text()`.
 - `skill/idea-gate/rubric.md` — English-only: definitions of `sufficient`, `point_of_attention`, and `insufficient`; quote-selection rule (shortest verbatim excerpt that carries the evidence); reason-writing convention (document's language, ties finding to guidance criterion).
 
 Placeholder sections in `SKILL.md` mark KR 1.4 (uncertainty rule / V7), KR 1.5 (template-version detection), and KR 1.6 (classification) as not yet implemented.
@@ -212,9 +212,11 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 
 **Windows eval crash** — `extract_idea.py` stdout and all other CLI entry points now reconfigure to UTF-8 via a shared `cli_utils.py` helper, `extract_idea.py` adds `--out` to write answers without stdout, `run_eval.default_runner` passes `stdin=subprocess.DEVNULL`, and SKILL.md steps are rewritten as single `python skill/idea-gate/scripts/*` commands to match the headless allow-list. ([#72](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/72))
 
+**Output path missing directory** — `SKILL.md` Steps 1, 2, 5, and 6 now use `<dir>/<stem>.answers.json` and `<dir>/<stem>.assessment.json` (the input path with `.docx` replaced, including its directory) instead of a bare stem; `default_runner` now includes Claude's final reply and any denied commands in missing-file errors; `eval_helpers.py` extracts the error-parsing helper and `load_run_pairs` to keep `run_eval.py` ≤ 200 lines. ([#74](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/74))
+
 #### G. Allow-list command shape constraint (#72)
 
-The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<name>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
+The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<dir>/<stem>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
 
 #### F. Paired en/nl fixture and `./eval --pairs` (#59)
 
