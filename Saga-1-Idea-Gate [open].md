@@ -228,3 +228,27 @@ The English fixture twin and pair comparison mode introduced by #59 deliver the 
 - `skill/idea-gate/scripts/run_pairs.py` — pair comparison module: `run_pairs()` runs both fixtures, `compare_ratings()` returns per-field rating mismatches (quotes and reasons are not compared), `report_pairs()` prints mismatches and `V12 pairs: <identical>/<total>`, exits 1 on any mismatch.
 - `eval --pairs` — CLI flag; invokes `run_pairs.py` with `default_runner`; pairs sourced from `tests/fixtures/pairs.yaml`.
 - `tests/test_run_pairs.py` — 8 pytest tests with canned assessments covering identical ratings, single and multiple mismatches, runner errors, and report output; no model calls.
+
+#### H. Uncertainty fixtures and expectations file format (#77)
+
+V7 (uncertainty rule) is verified by two synthetic v12 fixtures and their expectations files, introduced by #77.
+
+**Fixtures:**
+- `tests/fixtures/samples/uncertainty.yaml` (nl) / `uncertainty-en.yaml` (en) — mirror-content fixtures targeting 6 fields: `costs`, `timelines`, and `benefits` carry an estimate or range **plus** a reason or settle date (expected: `point_of_attention`); `budget` is a bare range with no source, `people_involved` is a bare placeholder, and `risks` states uncertainty without any estimate or content (expected: `insufficient`). All remaining fields are clearly sufficient. Each field is annotated with a `# quality:` comment.
+- Generated files: `tests/fixtures/idea-v12-uncertainty.docx` / `idea-v12-uncertainty-en.docx`. The pair is registered in `tests/fixtures/pairs.yaml`.
+
+**Expectations file format:**
+- Location: `tests/fixtures/expectations/<fixture-stem>.yaml`
+- Schema: a single `fields:` map of body field id → rating key. Only the targeted fields are listed; unlisted fields carry no expectation.
+- Example:
+  ```yaml
+  fields:
+    costs: point_of_attention
+    timelines: point_of_attention
+    benefits: point_of_attention
+    budget: insufficient
+    people_involved: insufficient
+    risks: insufficient
+  ```
+
+**Integrity check:** `tests/test_expectations_integrity.py` — a no-model pytest suite (runs in `./check`) that verifies every expectations file names an existing fixture, uses valid v12 body field ids, and uses valid rating keys. A separate Item (KR 1.4) makes `./eval` compare actual assessment runs against these files.
