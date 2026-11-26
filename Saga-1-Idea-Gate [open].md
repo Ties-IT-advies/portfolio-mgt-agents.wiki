@@ -252,3 +252,21 @@ V7 (uncertainty rule) is verified by two synthetic v12 fixtures and their expect
   ```
 
 **Integrity check:** `tests/test_expectations_integrity.py` — a no-model pytest suite (runs in `./check`) that verifies every expectations file names an existing fixture, uses valid v12 body field ids, and uses valid rating keys. A separate Item (KR 1.4) makes `./eval` compare actual assessment runs against these files.
+
+#### I. Uncertainty rule and `question` field (#76)
+
+V7 (uncertainty rule) is now implemented in the skill instructions, rubric, and validator.
+
+**Rubric (`skill/idea-gate/rubric.md`):** A new **Uncertainty rule** section defines two cases:
+- *Explained uncertainty* → `point_of_attention`: the answer gives an estimate, range, or provisional value **and** states why it is uncertain or when it will be settled.
+- *Unexplained gap* → `insufficient`: empty or placeholder text, uncertainty without an estimate, or an estimate/range without a reason.
+
+**Assessment format:** Every field entry gains a `question` key (enforced by rule 6 in `validate_assessment.py`):
+- For `insufficient`: a non-empty question in the document's language asking the submitter exactly what is missing.
+- For every other rating: `null`.
+
+The question lives in the JSON now. KR 2.x will surface it as a Word comment in the tracked-changes output.
+
+**SKILL.md:** The `[KR 1.4 — pending]` placeholder in Step 4 is replaced by an instruction to apply the Uncertainty rule and write `question`; the Step 5 JSON schema includes `question`.
+
+**Validator (`validate_assessment.py`):** Rule 6 rejects: a missing `question` key, an empty/null `question` on `insufficient`, or a non-null `question` on any other rating.
