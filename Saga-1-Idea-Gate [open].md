@@ -216,6 +216,8 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 
 **Blank fixture stops on language question** — `detect_language.py` now returns `en` for zero-word documents (all answers empty or whitespace); SKILL.md Step 2 notes that an empty document is assessed in English without prompting the user; the rule is recorded as DEC-008 in the Decision Log. ([#81](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/81))
 
+**All-errored fixture counts as 0 V4 differences** — `compare_runs` now injects a synthetic `[run errors]` entry in `field_diffs` when all runs errored and no field ids are available, so the fixture counts as 1 V4 difference instead of 0. ([#86](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/86))
+
 #### G. Allow-list command shape constraint (#72)
 
 The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<dir>/<stem>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
@@ -307,4 +309,4 @@ The question lives in the JSON now. KR 2.x will surface it as a Word comment in 
 
 **`--runs 1` (default):** `check_v4` returns `None`; no V4 output, no change to exit behaviour. V1, V7 and `--pairs` are unaffected.
 
-**Tests:** `tests/test_eval_v4.py` — 11 pytest tests with fake result records (no model calls): identical runs → 0 differences; one differing rating → field named with slash-separated values; classification compared when present; classification skipped when absent; errored run counts as `[error]`; `--runs 1` → `check_v4` returns `None`; grouping by fixture; summarize and format helpers.
+**Tests:** `tests/test_eval_v4.py` — 14 pytest tests with fake result records (no model calls): identical runs → 0 differences; one differing rating → field named with slash-separated values; classification compared when present; classification skipped when absent; errored run counts as `[error]`; `--runs 1` → `check_v4` returns `None`; grouping by fixture; summarize and format helpers; all runs errored → `[run errors]` entry counts as 1 difference (#86).
