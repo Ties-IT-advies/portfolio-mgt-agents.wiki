@@ -214,6 +214,8 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 
 **Output path missing directory** — `SKILL.md` Steps 1, 2, 5, and 6 now use `<dir>/<stem>.answers.json` and `<dir>/<stem>.assessment.json` (the input path with `.docx` replaced, including its directory) instead of a bare stem; `default_runner` now includes Claude's final reply and any denied commands in missing-file errors; `eval_helpers.py` extracts the error-parsing helper and `load_run_pairs` to keep `run_eval.py` ≤ 200 lines. ([#74](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/74))
 
+**Blank fixture stops on language question** — `detect_language.py` now returns `en` for zero-word documents (all answers empty or whitespace); SKILL.md Step 2 notes that an empty document is assessed in English without prompting the user; the rule is recorded as DEC-008 in the Decision Log. ([#81](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/81))
+
 #### G. Allow-list command shape constraint (#72)
 
 The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<dir>/<stem>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
@@ -252,6 +254,10 @@ V7 (uncertainty rule) is verified by two synthetic v12 fixtures and their expect
   ```
 
 **Integrity check:** `tests/test_expectations_integrity.py` — a no-model pytest suite (runs in `./check`) that verifies every expectations file names an existing fixture, uses valid v12 body field ids, and uses valid rating keys. A separate Item (KR 1.4) makes `./eval` compare actual assessment runs against these files.
+
+#### J. Empty-document language rule (#81)
+
+`detect_language.py` returns `en` when all answers tokenize to zero words (DEC-008). Short non-empty text (1 to `MIN_WORD_COUNT − 1` words) still returns `unknown`. The rule is encoded in the script — deterministic, no model call needed. SKILL.md Step 2 notes that an empty document is assessed in English automatically; the user question fires only on `unknown`. Tests cover: empty text → `en`, whitespace-only → `en`, short non-empty → `unknown`, override beats the empty-document default.
 
 #### I. Uncertainty rule and `question` field (#76)
 
