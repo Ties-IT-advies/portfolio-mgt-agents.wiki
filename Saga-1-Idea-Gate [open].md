@@ -276,3 +276,19 @@ The question lives in the JSON now. KR 2.x will surface it as a Word comment in 
 **SKILL.md:** The `[KR 1.4 — pending]` placeholder in Step 4 is replaced by an instruction to apply the Uncertainty rule and write `question`; the Step 5 JSON schema includes `question`.
 
 **Validator (`validate_assessment.py`):** Rule 6 rejects: a missing `question` key, an empty/null `question` on `insufficient`, or a non-null `question` on any other rating.
+
+#### K. V7 expectations check in `./eval` (#78)
+
+`./eval` now compares each run's ratings against the fixture's expectations file and checks that all `insufficient`-rated fields carry a question.
+
+**New module:**
+- `skill/idea-gate/scripts/eval_expectations.py` — `load_expectations(fixture_path)` reads `tests/fixtures/expectations/<stem>.yaml` (returns `None` when absent); `check_run(assessment, expectations)` compares each listed field's rating and counts insufficient fields that have a non-empty question.
+
+**Changes to `run_eval.py`:**
+- `_run_one` calls `load_expectations` after validation; when an expectations file exists, `check_run` result is stored in `result["expectations"]`.
+- `_report` prints a per-run `V7 M/N ratings, Q/R questioned` line for runs with expectations, then a `V7: M/N ratings matched, Q/R questioned` summary across all such runs. Exit code is non-zero unless both are 100%.
+- Fixtures without an expectations file are unaffected; V1 reporting and `--pairs` are unchanged.
+
+**Tests:** `tests/test_eval_expectations.py` — 6 pytest tests with fake assessments (no model calls): full match passes; one wrong rating fails; missing question fails; no expectations file returns `None`; YAML loading with monkeypatching; question present passes.
+
+**Design note:** The expectations format is generic (`field id → expected rating`); V8 (template-version detection) can reuse it without modification.
