@@ -292,3 +292,19 @@ The question lives in the JSON now. KR 2.x will surface it as a Word comment in 
 **Tests:** `tests/test_eval_expectations.py` — 6 pytest tests with fake assessments (no model calls): full match passes; one wrong rating fails; missing question fails; no expectations file returns `None`; YAML loading with monkeypatching; question present passes.
 
 **Design note:** The expectations format is generic (`field id → expected rating`); V8 (template-version detection) can reuse it without modification.
+
+#### L. V4 consistency check in `./eval` (#84)
+
+`./eval --runs N` (N ≥ 2) now compares every run of each fixture field-by-field and reports per-fixture differences and a `V4` summary.
+
+**New module:**
+- `skill/idea-gate/scripts/eval_v4.py` — `compare_runs(fixture_runs)` groups a fixture's result records, extracts `{field_id: rating}` from each run's `assessment` dict, and identifies fields whose rating set is not unanimous. Error runs (no assessment) are represented as `[error]`. `_compare_classification` applies the same logic to the top-level `classification` key when present in any run; absent when none of the successful runs carry it. `check_v4(results)` groups results by fixture, returns `None` for single-run sets, and delegates to `compare_runs` per fixture. `format_v4(comparison)` returns a formatted diff block (empty string when clean). `summarize_v4(comparisons)` returns `("V4: N fixtures, D differences", ok)`.
+
+**Changes to `run_eval.py`:**
+- `_run_one` stores `result["assessment"] = assessment` so the comparison module can read field ratings without re-loading files from disk.
+- `_report` calls `check_v4`; when comparisons are returned (runs ≥ 2), it prints per-fixture diff blocks for any fixture with differences and then the `V4: N fixtures, D differences` summary line. Exit code is non-zero when D > 0.
+- Argument parsing moved to `cli_utils.build_eval_parser(default_glob)` to keep `run_eval.py` ≤ 200 lines.
+
+**`--runs 1` (default):** `check_v4` returns `None`; no V4 output, no change to exit behaviour. V1, V7 and `--pairs` are unaffected.
+
+**Tests:** `tests/test_eval_v4.py` — 11 pytest tests with fake result records (no model calls): identical runs → 0 differences; one differing rating → field named with slash-separated values; classification compared when present; classification skipped when absent; errored run counts as `[error]`; `--runs 1` → `check_v4` returns `None`; grouping by fixture; summarize and format helpers.
