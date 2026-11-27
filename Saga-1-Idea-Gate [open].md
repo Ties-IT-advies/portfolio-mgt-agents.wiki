@@ -295,6 +295,29 @@ The question lives in the JSON now. KR 2.x will surface it as a Word comment in 
 
 **Design note:** The expectations format is generic (`field id → expected rating`); V8 (template-version detection) can reuse it without modification.
 
+#### M. `eval_runner.py`, default model, lean headless setup, and usage measurement (#87)
+
+`./eval` now runs on **Sonnet** by default with a lean headless setup, and surfaces usage per run and in total.
+
+**New module:**
+- `skill/idea-gate/scripts/eval_runner.py` — `build_claude_command(fixture_path, model)` constructs the full `claude` argv including `--model <model>`, `--strict-mcp-config`, and `--setting-sources project,local`; `DEFAULT_MODEL = "sonnet"`. `parse_usage(data)` extracts `num_turns`, input/output/cache tokens, and `total_cost_usd` from the JSON output dict; returns `None` when all primary fields are absent. `format_usage(usage)` formats a compact `turns=N  in=N  out=N  cache_read=N  cache_create=N  cost=$N.NNNN` string; returns `""` for `None` or empty. `total_usage(usages)` sums a list of usage dicts; returns `None` when all entries are absent.
+
+**Changes to `run_eval.py`:**
+- `_run_claude` delegates command construction to `eval_runner.build_claude_command`; calls `eval_runner.parse_usage` on the subprocess JSON output and returns a 3-tuple `(assessment, answers, usage)`.
+- `default_runner` wraps `_run_claude` with `DEFAULT_MODEL`; `_run_one` uses starred unpacking (`assessment, answers, *rest`) for backward compat with 2-tuple runners.
+- `_report` prints a per-run usage line (`format_usage(r.get("usage")) or "usage unavailable"`) and a `Usage: <totals>` line after the V1/V7/V4 summaries.
+- `main()` prints `Model: <args.model>` before the fixture runs; passes `runner=lambda path: _run_claude(path, args.model)`.
+
+**Changes to `cli_utils.py`:**
+- `build_eval_parser` gains `--model NAME` (default: `sonnet`).
+
+**Changes to `run_pairs.py`:**
+- `_run_pair` uses index-based access (`raw_nl[0]`, `raw_en[0]`) instead of tuple unpacking, so it handles 2- and 3-tuple runners without change.
+
+**Decision:** DEC-009 (`./eval` Sonnet default; lean flags `--strict-mcp-config` and `--setting-sources project,local`; usage measurement). `--bare` explicitly rejected (requires API key, ignores PM's login — DEC-007).
+
+**Design constraint carried forward:** Every future `./eval` extension that adds a runner or interprets runner output must handle both 2-tuple and 3-tuple returns, or migrate all callers to 3-tuple at once.
+
 #### L. V4 consistency check in `./eval` (#84)
 
 `./eval --runs N` (N ≥ 2) now compares every run of each fixture field-by-field and reports per-fixture differences and a `V4` summary.
