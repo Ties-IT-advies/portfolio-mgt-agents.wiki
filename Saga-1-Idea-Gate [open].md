@@ -333,3 +333,17 @@ The question lives in the JSON now. KR 2.x will surface it as a Word comment in 
 **`--runs 1` (default):** `check_v4` returns `None`; no V4 output, no change to exit behaviour. V1, V7 and `--pairs` are unaffected.
 
 **Tests:** `tests/test_eval_v4.py` — 14 pytest tests with fake result records (no model calls): identical runs → 0 differences; one differing rating → field named with slash-separated values; classification compared when present; classification skipped when absent; errored run counts as `[error]`; `--runs 1` → `check_v4` returns `None`; grouping by fixture; summarize and format helpers; all runs errored → `[run errors]` entry counts as 1 difference (#86).
+
+#### M. v9 fixtures and deterministic version detection (#90)
+
+**v9 fixtures:**
+- `tests/fixtures/samples/sample-v9.yaml` (NL) and `tests/fixtures/samples/sample-v9-en.yaml` (EN) — strong, complete v9 answers covering all 9 body fields; registered as a pair in `tests/fixtures/pairs.yaml`.
+- `tests/fixtures/idea-v9-sample.docx` and `tests/fixtures/idea-v9-sample-en.docx` — generated deterministically by `make_fixtures.py`; include header plus the 9 v9 body fields only (no `strategic_contribution`, `departments_involved`, or `complexity`).
+- `tests/fixtures/make_fixtures.py` updated: `get_fields_for_version(registry, section, version)` replaces the v12-only getter; sample YAMLs carry a `version` key (`v9` or `v12`, default `v12`) and an optional `name` key to control the output filename.
+
+**Version detection:**
+- `skill/idea-gate/scripts/detect_version.py` — reads `<dir>/<stem>.answers.json`; loads v12-only field ids (those whose `versions` list lacks `v9`) from `fields.yaml`; prints `v12` if any v12-only id is present as a key, `v9` otherwise. A v12 document with deleted rows (some v12-only fields absent) is still classified as `v12`.
+
+**SKILL.md Step 3** now runs `python skill/idea-gate/scripts/detect_version.py <dir>/<stem>.answers.json`; the interim rule and the `[KR 1.5 — pending]` placeholder are removed.
+
+**Tests:** `tests/test_detect_version.py` — 17 pytest tests (no model calls): extraction of each v9 fixture finds all v9 fields and lists exactly the 3 v12-only ids in `missing_fields`; `detect_version` returns `v9` for both v9 fixtures, `v12` for all 7 existing v12 fixtures, `v12` for the partial case, and `v9` for a pure-v9 field set; CLI smoke test.
