@@ -481,3 +481,18 @@ Steps 9 and 10 added to `skill/idea-gate/SKILL.md` complete the rewrite pipeline
 **Rubric (`skill/idea-gate/rubric.md`):** New **Rewrite rule** section defines permitted changes (restructure, clarify, SMART objectives, correct language) and forbidden insertions (amounts, dates, numbers, benefits, names absent from source). The fact check is the final arbiter; flagged proposals are always converted to questions.
 
 **Command shapes:** All new SKILL.md commands follow the `python skill/idea-gate/scripts/*.py` allow-list shape from #72. No new Python files — `validate_proposals.py`, `check_no_new_facts.py`, and `write_tracked_docx.py` all existed from #97, #98, and #99.
+
+#### V. V5 and V6 eval checks (#101)
+
+`./eval` now reports V5 and V6 per run and summarises them across all runs.
+
+**New file:**
+- `skill/idea-gate/scripts/eval_v5_v6.py` — `check_run_v5(proposals, answers) → {ok, clean, total, errors}` (wraps `check_no_new_facts._run`); `check_run_v6(fixture_path, reviewed_docx_path) → {ok, errors}` (loads both docs, applies `tracked_changes.reject_all`, compares `_collect_cell_texts`); `format_run_v5`, `format_run_v6`, `summarize_v5`, `summarize_v6`.
+
+**Modified files:**
+- `skill/idea-gate/scripts/run_eval.py` — `_run_claude` reads `{stem}.proposals.json` and notes `{stem}.reviewed.docx`; returns 6-tuple. `_run_one` extracts `proposals` and `reviewed_docx_path` from runner return and calls `check_run_v5`/`check_run_v6`; `v5` and `v6` slots added to result dict.
+- `skill/idea-gate/scripts/eval_reporter.py` — loads `eval_v5_v6`; prints V5 and V6 per-run lines and summary lines; includes `v5_ok` and `v6_ok` in exit code.
+
+**Missing file rule:** A missing `proposals.json` or `reviewed.docx` for a completed run counts as a V5/V6 failure respectively. Errored runs (runner exception) leave both slots `None` and are excluded from summary counts.
+
+**Tests:** `tests/test_eval_v5_v6.py` — 20 pytest tests (no model calls): `check_run_v5` missing/empty/injected; `check_run_v6` missing/nonexistent/unmodified-copy/different-content; `summarize_v5`/`summarize_v6` all-pass, some-fail, no-results; format functions; `_report` integration for V5 flag and V6 mismatch exit codes.
