@@ -386,3 +386,21 @@ The real Project Idea template uses a single-column table (label row → answer 
 **New fixtures:** `idea-v9-real-layout.docx` (nl, v9 fields, `sponsor` row deleted) and `idea-v12-real-layout.docx` (nl, all v12 fields). Both generated from `samples/real-layout-v9.yaml` and `samples/real-layout-v12.yaml`.
 
 **Tests:** 13 new pytest tests in `test_extract_idea.py` and `test_detect_version.py` (no model calls): project name, all present fields extracted, deleted field in `missing_fields`, neighbour fields unaffected, header values, body answer text, no unmatched labels, `detect_version` returns correct version for each new fixture.
+
+#### P. No-new-facts check (#99)
+
+V5 is now enforced deterministically by `check_no_new_facts.py`. For each proposal in a `.proposals.json` file, the check extracts facts from `replacement` and flags any that are absent from the full source text in the paired `.answers.json` (all fields, including header).
+
+**Fact types checked:**
+- **Amounts** (€ / EUR prefix, optional k/mln/m suffix) — compared by locale-aware value. `€100.000` (nl) and `€100,000` (en) both normalize to 100,000.
+- **Percentages** — numeric value compared; `~40%` in source matches `40%` in replacement.
+- **Plain numbers** — integers and decimals not already captured by amounts or percentages.
+- **Dates** — numeric (`2024-01-15`, `15-01-2024`) and named-month formats; normalized to `YYYY-MM-DD` for comparison. Month names are sourced from the locale files (`en.yaml`, `nl.yaml` now carry a `months` list).
+- **Names** — capitalized non-sentence-initial words absent from the source text and not in locale core vocabulary (labels, guidance, strategic-objective text from the locale files). False positives are acceptable; a flagged proposal becomes a question, not a hard rejection.
+
+**New files:**
+- `skill/idea-gate/scripts/fact_extraction.py` — extraction patterns and `check_facts(replacement, source_text, lang) -> list[str]`; ≤ 200 lines.
+- `skill/idea-gate/scripts/check_no_new_facts.py` — CLI `check_no_new_facts <dir>/<stem> [--json]`; exits non-zero when any proposal is flagged.
+- `skill/idea-gate/locales/en.yaml` and `nl.yaml` — extended with a `months` list.
+
+**Tests:** `tests/test_check_no_new_facts.py` — 20 pytest tests (no model calls): each fact type (amount, percentage, number, date, name) in both `en` and `nl`, flagged for invented facts and passing for source-copied facts; sentence-initial capitals not flagged as names.
