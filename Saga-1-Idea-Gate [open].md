@@ -404,3 +404,22 @@ V5 is now enforced deterministically by `check_no_new_facts.py`. For each propos
 - `skill/idea-gate/locales/en.yaml` and `nl.yaml` — extended with a `months` list.
 
 **Tests:** `tests/test_check_no_new_facts.py` — 20 pytest tests (no model calls): each fact type (amount, percentage, number, date, name) in both `en` and `nl`, flagged for invented facts and passing for source-copied facts; sentence-initial capitals not flagged as names.
+
+#### Q. Tracked-changes writer (#98)
+
+V6 of the pipeline materialises the proposals and assessment as a reviewable Word document. `write_tracked_docx.py <docx> <dir>/<stem>` reads the original `.docx`, `<stem>.proposals.json` and `<stem>.assessment.json`; writes `<stem>.reviewed.docx`; never modifies the input.
+
+**OXML approach:** python-docx 1.2.0 has no tracked-change API. All `w:del` / `w:ins` elements are built with direct lxml manipulation (`oxml_helpers.py`). `run_splitter.py` locates the original span across any run boundary, splits runs at the span edges, inserts the pre-populated `w:del` + `w:ins` elements, and discards the original matched runs. Comments use `doc.part.comments.add_comment()` with `commentRangeStart`/`commentRangeEnd`/`commentReference` inserted via lxml.
+
+**Comment anchoring:** proposal reason → anchored to the del+ins pair; `insufficient` field question → anchored to the first run of the field's first paragraph; `point_of_attention` reason → same; `proposals.questions` and `missing_field_questions` entries → anchored to the field paragraph, or to the document's Heading 1 if the field is absent (v9 doc with v12-only question).
+
+**reject_all / accept_all (`tracked_changes.py`):** reusable helpers that walk all `w:p` elements, replace `w:del` runs with plain runs (reject) or `w:ins` runs with plain runs (accept), and strip comment markup. Used by V6 eval check and by tests to prove round-trip correctness.
+
+**New files:**
+- `skill/idea-gate/scripts/oxml_helpers.py` — `make_del`, `make_ins`, `comment_range_start/end`, `comment_reference_run`.
+- `skill/idea-gate/scripts/run_splitter.py` — `replace_span(para, original, del_el, ins_el)`.
+- `skill/idea-gate/scripts/tracked_changes.py` — `reject_all(doc)`, `accept_all(doc)`.
+- `skill/idea-gate/scripts/write_tracked_docx.py` — `apply_all(doc, proposals, assessment, lang)`; CLI entry point.
+- `skill/idea-gate/locales/en.yaml` and `nl.yaml` — `tracked_changes.author` key added (key parity maintained).
+
+**Tests:** `tests/test_write_tracked_docx.py` — 8 pytest tests (no model calls): reject_all restores original text exactly (hand-built doc, weak v12 fixture, sample v12 fixture, v9 real-layout fixture), accept_all applies replacements, `w:del`/`w:ins` markup present, output differs from original only in markup.
