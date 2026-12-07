@@ -452,3 +452,19 @@ V9 is now delivered. `render_board_advice.py` builds a ≤ 400-word Markdown fil
 - `skill/idea-gate/SKILL.md` — Step 8 runs the renderer after validation; on length failure, shorten `summary` and classification findings and retry (at most 2 retries).
 
 **Decision:** DEC-011 (Board advice as a Markdown file; always produced; readiness line; 400-word limit).
+
+#### U. Proposals step and rewrite rule in SKILL.md (#100)
+
+Steps 9 and 10 added to `skill/idea-gate/SKILL.md` complete the rewrite pipeline (V5 + V6).
+
+**Step 9 — Write proposals:** The agent reviews every body field with a non-empty answer and applies the rewrite rule. Proposals are sentence-level (`original`/`replacement`/`reason`); the agent writes `<dir>/<stem>.proposals.json` following `proposals-format.md`. It then:
+1. Validates with `validate_proposals.py <dir>/<stem>` (up to 2 retries on violations).
+2. Fact-checks with `check_no_new_facts.py <dir>/<stem> --json`.
+3. For each `"status": "flagged"` result: removes the proposal from `proposals` and adds a `questions` entry for that field asking the submitter to supply the missing fact.
+4. Re-validates after any removals.
+
+**Step 10 — Write reviewed document:** Runs `write_tracked_docx.py <dir>/<stem>.docx <dir>/<stem>`; writes `<dir>/<stem>.reviewed.docx`. Final summary reports tracked changes (proposals surviving the fact check), comments (`questions` entries + `insufficient`/`point_of_attention` fields), and converted proposals (removed by fact check).
+
+**Rubric (`skill/idea-gate/rubric.md`):** New **Rewrite rule** section defines permitted changes (restructure, clarify, SMART objectives, correct language) and forbidden insertions (amounts, dates, numbers, benefits, names absent from source). The fact check is the final arbiter; flagged proposals are always converted to questions.
+
+**Command shapes:** All new SKILL.md commands follow the `python skill/idea-gate/scripts/*.py` allow-list shape from #72. No new Python files — `validate_proposals.py`, `check_no_new_facts.py`, and `write_tracked_docx.py` all existed from #97, #98, and #99.
