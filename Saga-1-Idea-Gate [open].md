@@ -496,3 +496,28 @@ Steps 9 and 10 added to `skill/idea-gate/SKILL.md` complete the rewrite pipeline
 **Missing file rule:** A missing `proposals.json` or `reviewed.docx` for a completed run counts as a V5/V6 failure respectively. Errored runs (runner exception) leave both slots `None` and are excluded from summary counts.
 
 **Tests:** `tests/test_eval_v5_v6.py` — 20 pytest tests (no model calls): `check_run_v5` missing/empty/injected; `check_run_v6` missing/nonexistent/unmodified-copy/different-content; `summarize_v5`/`summarize_v6` all-pass, some-fail, no-results; format functions; `_report` integration for V5 flag and V6 mismatch exit codes.
+#### W. `./calibrate` — field agreement (V2) on local cases (#102)
+
+V2 is now measurable. `./calibrate` runs the skill on each local calibration case and reports how closely it matches the Portfolio Manager's original verdict.
+
+**Case format** (`skill/idea-gate/calibration-format.md`): each case lives in `<config dir>/calibration/<case-name>/` with `idea.docx` (anonymized idea) and `verdict.yaml` (PM's field ratings + classification). Template version is detected from the docx via `extract_idea.py` → `detect_version.py`; `verdict.yaml` must cover exactly the body fields of that version.
+
+**`verdict.yaml` schema:**
+```yaml
+fields:                       # required: one entry per body field of the detected version
+  background: sufficient      # sufficient | point_of_attention | insufficient
+  ...
+classification: normal_project  # required: not_a_project | normal_project | portfolio_project
+notes: "optional free text"     # never printed
+```
+
+**New files:**
+- `calibrate` — shell entry point; calls `skill/idea-gate/scripts/calibrate.py "$@"`.
+- `skill/idea-gate/scripts/calibrate.py` — `run_calibration(calibration_dir, out_dir, runner, extractor) → list[dict]`; loads cases, detects version, validates verdict, runs the skill via `run_eval.run_eval()`, compares field ratings. Reports per-case field agreement %, mismatch lines, and total. Exits non-zero if total field agreement < 80% or any PM-`insufficient` field is rated `sufficient` by the system. Outputs go to `<config dir>/calibration-runs/<timestamp>/`.
+- `skill/idea-gate/scripts/verdict_loader.py` — `load_verdict(path, body_field_ids) → dict`; raises `ValueError` with one message per violation.
+- `skill/idea-gate/calibration-format.md` — case and verdict format reference.
+- `skill/idea-gate/scripts/local_config.py` — adds `calibration_runs_dir()`.
+
+**Tests:** `tests/test_calibrate.py` — 8 pytest tests (no model calls): injected runner + extractor; temp directories; full agreement exits 0; partial agreement computed correctly; insufficient→sufficient detected and flagged; below-threshold exit 1; i→s above threshold still exits 1; verdict load error recorded as case error; multiple independent cases; empty calibration dir.
+
+Design point 6. Calibration data never enters the repo.
