@@ -348,15 +348,15 @@ The question lives in the JSON now. KR 2.x will surface it as a Word comment in 
 
 **Tests:** `tests/test_detect_version.py` — 17 pytest tests (no model calls): extraction of each v9 fixture finds all v9 fields and lists exactly the 3 v12-only ids in `missing_fields`; `detect_version` returns `v9` for both v9 fixtures, `v12` for all 7 existing v12 fixtures, `v12` for the partial case, and `v9` for a pure-v9 field set; CLI smoke test.
 
-#### I. Proposals format and validator (#97)
+#### O. Proposals format and validator (#97)
 
 The proposals format introduced by #97 lives at:
 
-- `skill/idea-gate/proposals-format.md` — format specification: top-level keys (`source`, `language`, `proposals`, `questions`), proposal entry keys (`id`, `field`, `original`, `replacement`, `reason`), question entry keys (`field`, `question`), and the nine validation rules. Granularity decision (2026-12-07): sentence or phrase level — one proposal per span so each change can be accepted or rejected independently.
+- `skill/idea-gate/proposals-format.md` — format specification: top-level keys (`source`, `language`, `proposals`, `questions`), proposal entry keys (`id`, `field`, `original`, `replacement`, `reason`), question entry keys (`field`, `question`), the nine validation rules, and the rewrite rule (never introduce facts; missing facts go in `questions`). Granularity decision (2026-12-07): sentence or phrase level — one proposal per span so each change can be accepted or rejected independently.
 - `skill/idea-gate/scripts/validate_proposals.py` — validator: `validate(proposals, answers) -> list[str]`; CLI `validate_proposals <dir>/<stem>`; exits 1 on violations, 0 when valid. Checks schema, body-field existence, verbatim occurrence exactly once, non-overlap of spans within a field, replacement differs from original, non-empty required strings, and unique proposal ids.
 
 Fixtures:
-- `tests/fixtures/idea-v12-weak.proposals.json` — 3 proposals (background, objective, risks) + 2 questions (sponsor, people_involved); validates clean.
+- `tests/fixtures/idea-v12-weak.proposals.json` — 3 proposals (background, objective, risks) + 5 questions (background, objective, risks, sponsor, people_involved); validates clean.
 - `tests/fixtures/idea-v12-sample.proposals.json` — 2 proposals (background, timelines); validates clean.
 
 Tests: `tests/test_validate_proposals.py` and `tests/test_validate_proposals_rules.py` — 29 pytest tests (no model calls) covering all rules, passing and failing cases. Fixture tests extract answers on the fly from the existing docx fixtures via `extract_idea.py`.
