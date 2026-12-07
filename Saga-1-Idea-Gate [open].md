@@ -372,3 +372,17 @@ Fields absent from v9 but present in v12 (`strategic_contribution`, `departments
 **SKILL.md:** Step 4 instructs the skill to write one question per gap field, grounded in that field's `guidance`. Step 5 adds `missing_field_questions` to the JSON schema. Step 7 adds a **Questions for the submitter** table below the ratings table.
 
 The question text lives in the JSON now. KR 2.x will surface it as a Word comment.
+
+#### O. Single-column layout reader (#107)
+
+The real Project Idea template uses a single-column table (label row → answer row) and an inline bold paragraph for header values, not the two-column table the synthetic fixtures use. `extract_idea.py` previously skipped all single-column rows and never parsed the header paragraph, returning 0 fields on every real idea.
+
+**New module (`skill/idea-gate/scripts/layout_readers.py`):** layout-dispatch helpers extracted from `extract_idea.py`. Exports `is_single_column(table)`, `extract_two_column_table`, `extract_single_column_table`, `extract_header_paragraph`. Single-column extraction matches label rows by content (never by row parity); a deleted field row causes the field to appear in `missing_fields` without affecting its neighbours. `extract_header_paragraph` finds an inline `Key: value   Key: value` paragraph by detecting two or more recognisable field keys; label matching uses the full label map plus a prefix map (strips parenthetical suffixes such as "(Naam en functie)") so no label text is hard-coded.
+
+**`extract_idea.py`:** calls `is_single_column` per table and dispatches to the appropriate extractor; also calls `extract_header_paragraph` and merges any parsed header fields not already found in a table.
+
+**`make_fixtures.py`:** gains a `layout` option (`two_column` default, `single_column`). `add_heading_title` adds a Heading 1 paragraph; `add_header_paragraph` builds the inline `Label: value   Label: value   Label: value` paragraph from locale labels; `add_single_column_body` builds the interleaved label/answer table.
+
+**New fixtures:** `idea-v9-real-layout.docx` (nl, v9 fields, `sponsor` row deleted) and `idea-v12-real-layout.docx` (nl, all v12 fields). Both generated from `samples/real-layout-v9.yaml` and `samples/real-layout-v12.yaml`.
+
+**Tests:** 13 new pytest tests in `test_extract_idea.py` and `test_detect_version.py` (no model calls): project name, all present fields extracted, deleted field in `missing_fields`, neighbour fields unaffected, header values, body answer text, no unmatched labels, `detect_version` returns correct version for each new fixture.
