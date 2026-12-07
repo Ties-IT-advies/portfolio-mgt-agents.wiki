@@ -433,3 +433,7 @@ V8 adds template-version awareness to the eval harness. An expectations file (`.
 **Expectations files added:** `idea-v9-sample.yaml`, `idea-v9-sample-en.yaml`, `idea-v12-sample.yaml`, `idea-v12-sample-en.yaml` — each carries only `template_version`; `fields:` is left empty (V8 only; V7 field-rating expectations can be added once real run results are known).
 
 **New file:** `skill/idea-gate/scripts/eval_reporter.py` — extracted from `run_eval.py` to keep `run_eval.py` under the 200-line ceiling; exposes `report(results) → int`.
+
+#### S. Classification, strategic contribution and summary (#93)
+
+`assessment.json` gains three top-level keys: `summary` (≤80 words), `classification` (`level` + per-criterion `finding`/`fields`), and `strategic_contribution` (per-group `contribution`/`explanation`). Validator rules 8–10 live in `validate_assessment_ext.py`. The investment criterion reads the org-local threshold via `local_config.investment_threshold_eur()`; no default is inferred when none is set (DEC-010). On v9, every group is `not_stated`; nothing is inferred from other fields.
