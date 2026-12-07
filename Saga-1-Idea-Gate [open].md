@@ -437,3 +437,18 @@ V8 adds template-version awareness to the eval harness. An expectations file (`.
 #### S. Classification, strategic contribution and summary (#93)
 
 `assessment.json` gains three top-level keys: `summary` (≤80 words), `classification` (`level` + per-criterion `finding`/`fields`), and `strategic_contribution` (per-group `contribution`/`explanation`). Validator rules 8–10 live in `validate_assessment_ext.py`. The investment criterion reads the org-local threshold via `local_config.investment_threshold_eur()`; no default is inferred when none is set (DEC-010). On v9, every group is `not_stated`; nothing is inferred from other fields.
+
+#### T. Board advice renderer (#94)
+
+V9 is now delivered. `render_board_advice.py` builds a ≤ 400-word Markdown file from the assessment and answers JSON deterministically — no model writes the advice text.
+
+**New files:**
+- `skill/idea-gate/scripts/board_advice_checks.py` — `count_words(text)` and `missing_sections(text, headings)`: reusable functions for the V9 eval check.
+- `skill/idea-gate/scripts/render_board_advice.py` — CLI `render_board_advice <assessment.json> <answers.json> --out <board-advice.md>`. Sections in order: title with project name; readiness line; summary; classification (level + per-criterion finding); strategic contribution per goal group; points of attention (fields rated `point_of_attention`, or "None"). Readiness line reads "Not ready for decision: N open question(s)" when any `insufficient` field or `missing_field_questions` entry is present, "Ready for decision" otherwise. Over 400 words → exits 1, no file written.
+- `tests/test_render_board_advice.py` — 5 pytest tests (no model calls): complete v12 → "Ready for decision"; v12 with 2 insufficient fields → N=2; v9 → not-stated contributions and N=3 from missing fields; Dutch headings; over-length → exit 1 and no file.
+
+**Updated files:**
+- `skill/idea-gate/locales/en.yaml` and `nl.yaml` — `board_advice.readiness.*`, `board_advice.section.*`, `board_advice.classification.level`, `board_advice.none` keys added.
+- `skill/idea-gate/SKILL.md` — Step 8 runs the renderer after validation; on length failure, shorten `summary` and classification findings and retry (at most 2 retries).
+
+**Decision:** DEC-011 (Board advice as a Markdown file; always produced; readiness line; 400-word limit).
