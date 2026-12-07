@@ -453,6 +453,19 @@ V9 is now delivered. `render_board_advice.py` builds a ≤ 400-word Markdown fil
 
 **Decision:** DEC-011 (Board advice as a Markdown file; always produced; readiness line; 400-word limit).
 
+#### V. V9 board advice check in `./eval` (#95)
+
+`./eval` now verifies every run's Board advice document for V9 compliance.
+
+After each successful run, `run_eval.py` renders `<tag>.board-advice.md` via `render_board_advice.render()`, preserves it in the run output directory alongside `<tag>.assessment.json` and `<tag>.answers.json`, then checks it with the new `eval_v9.py` module. The check verifies three things: word count ≤ 400, all required sections present (`Summary`, `Classification`, `Strategic Contribution`, `Points of Attention`), and the readiness line matches the number of open questions in the assessment. Reuses `board_advice_checks.count_words()` and `missing_sections()` — no logic duplicated.
+
+**Report shape:** per-run `V9: OK (N words)` / `V9: FAIL — <reason>` line and an aggregate `V9: M/N advices valid` summary. Exit is non-zero unless 100%.
+
+**New file:**
+- `skill/idea-gate/scripts/eval_v9.py` — `check_board_advice(text, assessment) → {ok, errors, word_count}`, `check_run_v9(result, advice_path)` (file-existence wrapper for tests), `format_run_v9`, `summarize_v9`.
+
+**Tests:** `tests/test_eval_v9.py` — 8 pytest tests (no model calls): valid advice passes; over-400-word advice fails; missing section fails; missing file fails; wrong readiness count fails; `summarize_v9` all-valid, some-fail, and no-V9-results.
+
 #### U. Proposals step and rewrite rule in SKILL.md (#100)
 
 Steps 9 and 10 added to `skill/idea-gate/SKILL.md` complete the rewrite pipeline (V5 + V6).
