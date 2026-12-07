@@ -360,3 +360,15 @@ Fixtures:
 - `tests/fixtures/idea-v12-sample.proposals.json` — 2 proposals (background, timelines); validates clean.
 
 Tests: `tests/test_validate_proposals.py` and `tests/test_validate_proposals_rules.py` — 29 pytest tests (no model calls) covering all rules, passing and failing cases. Fixture tests extract answers on the fly from the existing docx fixtures via `extract_idea.py`.
+
+#### N. missing_field_questions and rule 7 (#91)
+
+Fields absent from v9 but present in v12 (`strategic_contribution`, `departments_involved`, `complexity`) are now captured as questions to the submitter in the assessment JSON.
+
+**Assessment format (`skill/idea-gate/assessment-format.md`):** A required new top-level key `missing_field_questions` — a list of `{id, question}` entries in registry order. For v9: one entry per gap field, `question` non-empty. For v12 (newest): empty list. Defined by rule 7 in the validator.
+
+**New module (`skill/idea-gate/scripts/validate_rule7.py`):** `check_missing_field_questions(assessment) -> list[str]` derives expected gap field ids from `fields.yaml` by comparing the detected version against the newest version in the registry — no ids hard-coded. Called from `validate_assessment.validate()`.
+
+**SKILL.md:** Step 4 instructs the skill to write one question per gap field, grounded in that field's `guidance`. Step 5 adds `missing_field_questions` to the JSON schema. Step 7 adds a **Questions for the submitter** table below the ratings table.
+
+The question text lives in the JSON now. KR 2.x will surface it as a Word comment.
