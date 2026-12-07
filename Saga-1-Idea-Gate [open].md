@@ -423,3 +423,13 @@ V6 of the pipeline materialises the proposals and assessment as a reviewable Wor
 - `skill/idea-gate/locales/en.yaml` and `nl.yaml` — `tracked_changes.author` key added (key parity maintained).
 
 **Tests:** `tests/test_write_tracked_docx.py` — 8 pytest tests (no model calls): reject_all restores original text exactly (hand-built doc, weak v12 fixture, sample v12 fixture, v9 real-layout fixture), accept_all applies replacements, `w:del`/`w:ins` markup present, output differs from original only in markup.
+
+#### R. V8 template-version check in `./eval` (#92)
+
+V8 adds template-version awareness to the eval harness. An expectations file (`.yaml`) may carry an optional top-level `template_version` key (`v9` or `v12`). When present, `./eval` verifies that `assessment["template_version"]` matches, and for v9 confirms that every v12-only field (`strategic_contribution`, `departments_involved`, `complexity`) appears in `missing_field_questions`.
+
+**Report shape:** per-run V8 line (`V8: version ✓, missing_questions=3/3 ✓`) and an aggregate summary (`V8: M/N versions correct, Q/R missing fields questioned`). Exit is non-zero unless both are 100%.
+
+**Expectations files added:** `idea-v9-sample.yaml`, `idea-v9-sample-en.yaml`, `idea-v12-sample.yaml`, `idea-v12-sample-en.yaml` — each carries only `template_version`; `fields:` is left empty (V8 only; V7 field-rating expectations can be added once real run results are known).
+
+**New file:** `skill/idea-gate/scripts/eval_reporter.py` — extracted from `run_eval.py` to keep `run_eval.py` under the 200-line ceiling; exposes `report(results) → int`.
