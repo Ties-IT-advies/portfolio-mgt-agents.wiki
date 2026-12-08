@@ -569,3 +569,15 @@ V10 is now measurable. `./calibrate --acceptance` reads each calibration case's 
 
 **V7 fixture expectations updated:**
 - `tests/fixtures/expectations/idea-v12-uncertainty.yaml` and `idea-v12-uncertainty-en.yaml`: `budget` changed from `insufficient` to `point_of_attention`. The fixture answer (`€30,000–€50,000`) is a range estimate; the new minimum bar for Budget is "must be specified or at least estimated." The old rule demanded a budget source and formal approval status not required at idea stage.
+
+#### AB. Classification section recalibrated (#125)
+
+`skill/idea-gate/rubric.md` classification section updated per Portfolio Manager's judgement (decision 2026-12-08, option A). First calibration run showed 33% classification agreement (2/6): the system never chose `not_a_project`, over-triggered on supplier dependencies, and escalated ideas with unclear scope.
+
+**Changes to `rubric.md`:**
+- **`not_a_project` definition** broadened: now covers work within a department's line responsibility, an existing supplier contract, or regular development or maintenance work with a small team, limited budget, and low risk — even when the work involves preparation, planning, and realisation.
+- **`change` criterion** updated: the gate now explicitly includes supplier/contract work and routine maintenance alongside operational routine; an initiative with start/end/deliverables is still `not_a_project` if it fits these patterns.
+- **`complexity` criterion** updated: supplier dependencies alone no longer make complexity high. Portfolio-level complexity requires several departments changing together, several systems or integrations with organisation-wide impact, or high uncertainty.
+- **`portfolio_project` definition** tightened: requires strategic contribution combined with high complexity or high risk. Investment above the threshold strengthens the case but is not decisive alone.
+- **Unclear scope** rule added: when the end goal or current state is still to be determined internally, recommend `normal_project`; note that re-classification may follow after the discovery phase. Breadth alone is not a reason to escalate.
+- **Recommendation logic** updated to reflect the above: `portfolio_project` now requires `strategic_contribution` at portfolio level and at least one of `complexity` or `risk` at portfolio level.
