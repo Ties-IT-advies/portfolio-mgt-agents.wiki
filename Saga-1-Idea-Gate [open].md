@@ -589,3 +589,15 @@ V10 is now measurable. `./calibrate --acceptance` reads each calibration case's 
 `SKILL.md` Step 4 now runs the script with the input document as `--exclude-doc` before rating any field. The cases inform the rating decision; the rubric still governs. Facts, names and amounts from reference cases are never copied into the assessment, summary, Board advice or proposals — the no-new-facts check remains the guard.
 
 With no config dir or no cases the script prints a one-line note and the skill continues unchanged. Nothing from the cases is committed, in fixtures, or printed by `./calibrate`/`./eval`.
+
+#### AD. Field-level ratings, investment weight, line responsibility gate (#132)
+
+`skill/idea-gate/rubric.md` updated per Portfolio Manager's decisions (2026-12-08, run 2 calibration).
+
+**Changes to `rubric.md`:**
+- **Core principle** updated: the "judged on the whole document" sentence removed. Field ratings now apply to what is written in the field's own answer only; information appearing only elsewhere does not make a field `sufficient` and should be noted in the `reason`. This applies to field ratings only — the `strategic_contribution` classification criterion on v9 still reads strategic aims anywhere in the document.
+- **`investment` criterion** updated: investment above the configured threshold counts towards `portfolio_project` only when the idea also involves high risk, several departments working together, and significant resources (people, time, budget). On its own, or with only one of these, it does not change the recommendation.
+- **`change` criterion** updated: the decisive factor is explicitly named as an existing line responsibility or existing supplier contract — small size alone is not decisive. If the document indicates it, recommend `not_a_project`. If plausible but not determinable, recommend per other criteria and state explicitly in the `change` finding that the Portfolio Manager should check whether this falls under an existing line responsibility or contract.
+- **Recommendation logic** updated to match the new investment criterion: investment above the configured threshold, combined with high risk, cross-department scope, and significant resources, strengthens the case but is not decisive alone.
+
+**V7 expectations check:** No changes required. All existing field expectations in `tests/fixtures/expectations/*.yaml` stand on the field's own answer; no entry relied on cross-field information to reach its rating.
