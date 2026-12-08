@@ -581,3 +581,11 @@ V10 is now measurable. `./calibrate --acceptance` reads each calibration case's 
 - **`portfolio_project` definition** tightened: requires strategic contribution combined with high complexity or high risk. Investment above the threshold strengthens the case but is not decisive alone.
 - **Unclear scope** rule added: when the end goal or current state is still to be determined internally, recommend `normal_project`; note that re-classification may follow after the discovery phase. Breadth alone is not a reason to escalate.
 - **Recommendation logic** updated to reflect the above: `portfolio_project` now requires `strategic_contribution` at portfolio level and at least one of `complexity` or `risk` at portfolio level.
+
+#### AC. Reference cases: leave-one-out in-context learning (#126)
+
+`skill/idea-gate/scripts/reference_cases.py --exclude-doc <path> [--max N]` prints up to N (default 5) calibration cases in reverse-recency order, each showing the extracted field answers and the Portfolio Manager's ratings, classification, and notes. The case whose `idea.docx` matches `--exclude-doc` is skipped (leave-one-out), so `./calibrate` measures judgement rather than memory when it runs each calibration case as the assessed document.
+
+`SKILL.md` Step 4 now runs the script with the input document as `--exclude-doc` before rating any field. The cases inform the rating decision; the rubric still governs. Facts, names and amounts from reference cases are never copied into the assessment, summary, Board advice or proposals — the no-new-facts check remains the guard.
+
+With no config dir or no cases the script prints a one-line note and the skill continues unchanged. Nothing from the cases is committed, in fixtures, or printed by `./calibrate`/`./eval`.
