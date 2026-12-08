@@ -556,3 +556,16 @@ V10 is now measurable. `./calibrate --acceptance` reads each calibration case's 
 - `skill/idea-gate/scripts/calibrate_acceptance_report.py` — `report_acceptance(case_results) → int`; prints per-case and total counts; exits non-zero when acceptance rate < 70%; pending cases are reported and excluded from the threshold check.
 
 **Tests:** `tests/test_calibrate_acceptance.py` — 14 pytest tests (no model calls): `classify_proposal` for all three outcomes; integration tests building synthetic `reviewed-final.docx` via `write_tracked_docx.apply_all` + `tracked_changes.accept_all`/`reject_all`; pending and no-proposals status; exit-code tests at and below the 70% threshold; edited proposals counted as not accepted.
+
+#### AA. Rubric recalibrated to idea-stage bar (#124)
+
+`skill/idea-gate/rubric.md` updated per option A decision (2026-12-08). First calibration run showed 35% field agreement; in 32 of 35 disagreements the system demanded definition-phase detail not required at idea stage.
+
+**Changes to `rubric.md`:**
+- **Core principle** added at the top of the Ratings section: a field is `sufficient` when the submitter has visibly put significant thought into it; a field is judged on the whole document.
+- **Rating level definitions** simplified: `point_of_attention` is an open point that genuinely needs follow-up; `insufficient` is no real thought or a broken explicit field rule.
+- **Field rules** section added, overriding the general guidance per field: a role/function is sufficient for Sponsor; PM as TBD is normal for People involved; indicators suffice for Objective/Benefits; a partial estimate suffices for Costs; a range suffices for Budget (verbal individual approval is `insufficient`); milestones suffice for Timelines; described risks with mitigations suffice for Risks (no owner required).
+- **Uncertainty rule** extended: open points normal at idea stage are not unexplained gaps.
+
+**V7 fixture expectations updated:**
+- `tests/fixtures/expectations/idea-v12-uncertainty.yaml` and `idea-v12-uncertainty-en.yaml`: `budget` changed from `insufficient` to `point_of_attention`. The fixture answer (`€30,000–€50,000`) is a range estimate; the new minimum bar for Budget is "must be specified or at least estimated." The old rule demanded a budget source and formal approval status not required at idea stage.
