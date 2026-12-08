@@ -521,3 +521,17 @@ notes: "optional free text"     # never printed
 **Tests:** `tests/test_calibrate.py` — 8 pytest tests (no model calls): injected runner + extractor; temp directories; full agreement exits 0; partial agreement computed correctly; insufficient→sufficient detected and flagged; below-threshold exit 1; i→s above threshold still exits 1; verdict load error recorded as case error; multiple independent cases; empty calibration dir.
 
 Design point 6. Calibration data never enters the repo.
+
+#### Y. `./calibrate` — classification agreement (V3) (#103)
+
+V3 is now measurable. `./calibrate` reports classification agreement per case and in total, checks evidence-presence per classification criterion, and exits non-zero when either threshold fails.
+
+**New files:**
+- `skill/idea-gate/scripts/calibrate_compare.py` — `_compare(assessment, verdict, field_ids) → dict`; adds `criteria_missing_evidence` to the existing field-comparison metrics. `_criteria_missing_evidence(assessment) → list[str]` checks that `strategic_contribution`, `complexity`, and `risk` have non-empty findings; checks `investment` only when the system classification is `portfolio_project` (investment strengthens the portfolio-project case but is not required for other levels — per design point 4).
+- `skill/idea-gate/scripts/calibrate_report.py` — `_report(case_results) → int`; tracks classification match counts, computes overall classification agreement %, and prints a `criteria missing evidence` column in the totals line. Exits non-zero if classification agreement < 80% or any criterion has missing evidence.
+
+**Changes to `skill/idea-gate/scripts/calibrate.py`:** Split: `_compare`, `_error_category`, and `_report` moved to `calibrate_compare.py` and `calibrate_report.py` respectively; `calibrate.py` now loads and re-exports them via `_load_module`. Line count reduced from 219 → ~115 (each file ≤ 200 lines).
+
+**Evidence criterion scope:** The issue body specifies _strategic contribution, complexity, risk; investment where stated_. "Investment where stated" is interpreted as: investment criterion checked only when the system's assessed `level` is `portfolio_project`, consistent with design point 4 (investment strengthens but is not required for lower levels).
+
+**Tests:** `tests/test_calibrate_classify.py` — 11 pytest tests (no model calls): classification match recorded; mismatch recorded; no missing evidence when all findings present; missing evidence for `strategic_contribution`, `complexity`, `risk` individually; investment flagged for `portfolio_project`; investment not flagged for `normal_project`; exit non-zero on classification mismatch; exit non-zero on missing evidence; exit zero when all ok.
