@@ -220,6 +220,8 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 
 **Run timeout too short and version double-prefix** — `DEFAULT_RUN_TIMEOUT_S` raised to 1200 s in `eval_runner.py`, overridable with `PMA_RUN_TIMEOUT_S` (invalid values fall back with a stderr warning); `calibrate_report.py` now prints `(v9)` / `(v12)` instead of `(vv9)`. ([#121](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/121))
 
+**Skill cannot read investment threshold in headless eval** — `local_config.py` gains a `--investment-threshold` CLI flag that prints the threshold as an integer or `none`; SKILL.md Step 5 (`investment` criterion) updated to call that command instead of a Python function call, which the headless allow-list rejects. ([#123](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/123))
+
 #### G. Allow-list command shape constraint (#72)
 
 The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<dir>/<stem>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
@@ -438,7 +440,7 @@ V8 adds template-version awareness to the eval harness. An expectations file (`.
 
 #### S. Classification, strategic contribution and summary (#93)
 
-`assessment.json` gains three top-level keys: `summary` (≤80 words), `classification` (`level` + per-criterion `finding`/`fields`), and `strategic_contribution` (per-group `contribution`/`explanation`). Validator rules 8–10 live in `validate_assessment_ext.py`. The investment criterion reads the org-local threshold via `local_config.investment_threshold_eur()`; no default is inferred when none is set (DEC-010). On v9, every group is `not_stated`; nothing is inferred from other fields.
+`assessment.json` gains three top-level keys: `summary` (≤80 words), `classification` (`level` + per-criterion `finding`/`fields`), and `strategic_contribution` (per-group `contribution`/`explanation`). Validator rules 8–10 live in `validate_assessment_ext.py`. The investment criterion reads the org-local threshold by running `python skill/idea-gate/scripts/local_config.py --investment-threshold` (prints an integer or `none` when unset or the config file is absent; #123); no default is inferred when none is set (DEC-010). On v9, every group is `not_stated`; nothing is inferred from other fields.
 
 #### T. Board advice renderer (#94)
 
