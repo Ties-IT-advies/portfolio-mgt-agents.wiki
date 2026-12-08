@@ -535,3 +535,20 @@ V3 is now measurable. `./calibrate` reports classification agreement per case an
 **Evidence criterion scope:** The issue body specifies _strategic contribution, complexity, risk; investment where stated_. "Investment where stated" is interpreted as: investment criterion checked only when the system's assessed `level` is `portfolio_project`, consistent with design point 4 (investment strengthens but is not required for lower levels).
 
 **Tests:** `tests/test_calibrate_classify.py` — 11 pytest tests (no model calls): classification match recorded; mismatch recorded; no missing evidence when all findings present; missing evidence for `strategic_contribution`, `complexity`, `risk` individually; investment flagged for `portfolio_project`; investment not flagged for `normal_project`; exit non-zero on classification mismatch; exit non-zero on missing evidence; exit zero when all ok.
+
+#### Z. `./calibrate --acceptance` — proposal acceptance rate (V10) (#104)
+
+V10 is now measurable. `./calibrate --acceptance` reads each calibration case's `reviewed-final.docx` and the case's latest `proposals.json` from `calibration-runs/`, classifies each proposal as accepted/rejected/edited, and exits non-zero when the acceptance rate falls below 70%.
+
+**Classification rules:**
+- **accepted** — `replacement` is present in the field text and `original` is not.
+- **rejected** — `original` is still present in the field text.
+- **edited** — neither `replacement` nor `original` is present (the PM changed the text differently); counts as not accepted.
+
+**File convention:** After `./calibrate` runs for a case, the skill writes `idea.proposals.json` to the case directory. `_run_case` now also copies it to `calibration-runs/<timestamp>/<case>/idea.proposals.json` so `--acceptance` can find the latest run's proposals by timestamp. The PM opens the tracked-changes `.reviewed.docx`, accepts or rejects proposals in Word, and saves the result — no tracked changes remaining — as `reviewed-final.docx` in the case directory. File convention documented in `skill/idea-gate/calibration-format.md`.
+
+**New files:**
+- `skill/idea-gate/scripts/calibrate_acceptance.py` — `classify_proposal(proposal, field_text) → str`; `run_acceptance(calibration_dir, runs_dir, extractor) → list[dict]`; cases without `reviewed-final.docx` return `{"status": "pending"}`, cases without a proposals.json in `calibration-runs/` return `{"status": "no_proposals"}`.
+- `skill/idea-gate/scripts/calibrate_acceptance_report.py` — `report_acceptance(case_results) → int`; prints per-case and total counts; exits non-zero when acceptance rate < 70%; pending cases are reported and excluded from the threshold check.
+
+**Tests:** `tests/test_calibrate_acceptance.py` — 14 pytest tests (no model calls): `classify_proposal` for all three outcomes; integration tests building synthetic `reviewed-final.docx` via `write_tracked_docx.apply_all` + `tracked_changes.accept_all`/`reject_all`; pending and no-proposals status; exit-code tests at and below the 70% threshold; edited proposals counted as not accepted.
