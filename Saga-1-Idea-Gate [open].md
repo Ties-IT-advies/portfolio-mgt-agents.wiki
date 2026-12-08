@@ -218,6 +218,8 @@ The denylist loading (file and env) and hit-formatting helpers live in `org_term
 
 **All-errored fixture counts as 0 V4 differences** — `compare_runs` now injects a synthetic `[run errors]` entry in `field_diffs` when all runs errored and no field ids are available, so the fixture counts as 1 V4 difference instead of 0. ([#86](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/86))
 
+**Run timeout too short and version double-prefix** — `DEFAULT_RUN_TIMEOUT_S` raised to 1200 s in `eval_runner.py`, overridable with `PMA_RUN_TIMEOUT_S` (invalid values fall back with a stderr warning); `calibrate_report.py` now prints `(v9)` / `(v12)` instead of `(vv9)`. ([#121](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/121))
+
 #### G. Allow-list command shape constraint (#72)
 
 The headless eval harness runs `claude` with `--allowedTools "Read,Write,Bash(python skill/idea-gate/scripts/*)"`. Every command in `SKILL.md` must therefore be a single `python skill/idea-gate/scripts/<script>.py …` with no shell metacharacters (redirection, pipes, `&&`, env-var prefixes, or `-X` flags). `extract_idea.py` accepts `--out <path>` so Step 1 can write `<dir>/<stem>.answers.json` without shell redirection. Future KRs that add new skill steps (KR 1.4, 1.5, 1.6) must follow the same command shape.
