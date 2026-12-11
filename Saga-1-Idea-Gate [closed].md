@@ -1,4 +1,4 @@
-_Saga type: new-product. Status: open. Filed: 2026-11-16. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12); 2026-11-20 (eval harness `./eval` delivered: KR 1.2 verified via `./eval`, DEC-007); 2026-11-20 (paired en/nl fixture and `./eval --pairs`: V12 paired ratings delivered: #59)._
+_Saga type: new-product. Status: closed. Filed: 2026-11-16. Closed: 2026-12-11. Amended: 2026-11-18 (localization seam, V12); 2026-11-19 (`./check` offline, `./eval` for model runs: decision 6, V1, V4, V12); 2026-11-20 (eval harness `./eval` delivered: KR 1.2 verified via `./eval`, DEC-007); 2026-11-20 (paired en/nl fixture and `./eval --pairs`: V12 paired ratings delivered: #59)._
 _Source issue: none — originated in a Hall saga design session with the Portfolio Manager._
 
 ---
@@ -136,6 +136,19 @@ Strategic contribution, complexity and risk are the primary criteria; investment
 | V10 | Improvement quality: the Portfolio Manager accepts ≥ 70% of proposed changes on calibration ideas | Acceptance count in Word during calibration review |
 | V11 | No organization data in the repo | Local pre-push hook (contributor clones) + CI gate on every PR and push to `main` (`ORG_DENYLIST` secret); fork PRs warn only |
 | V12 | Localization: every user-facing string resolves from a locale file, `nl` has every `en` key; a Dutch document gets Dutch output and an English document English output; the same synthetic idea in `en` and `nl` gets identical ratings and classification | Automated in `./check`: locale key-parity check, no hard-coded user-facing strings. Automated in `./eval`: paired `en`/`nl` fixtures get identical ratings |
+
+### Outcome
+
+Closed 2026-12-11. All three OKRs (#28, #29, #30) are closed.
+
+| # | Result | Verdict |
+|---|--------|---------|
+| V2 | Field agreement 67% on 7 calibration cases (run 3) | Not met; accepted by the PM (#40) |
+| V3 | Classification agreement 43% on 7 calibration cases (run 3) | Not met; accepted by the PM (#41). `not_a_project` needs org knowledge the agent lacks |
+| V10 | 26/27 proposals accepted in Word (96%) | Met |
+| V11 | Pre-push hook + CI org-term gate | Met |
+
+Rubric tuning stopped after run 3 because 7 cases gave diminishing returns. Agreement is re-measured as cases are added (#127, backlog).
 
 ### Appendix
 
