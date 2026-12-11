@@ -200,9 +200,11 @@ _No appendices yet. Add lettered sections (A, B, …) for reference material tha
 
 <!-- OKR-level only. No individual tasks — those belong on the board. Link each OKR to its tracking issue. -->
 
-| # | OKR | Link | Status |
-|---|-----|------|--------|
-| 1 | _To be filed: OKRs derived from V1–V18_ | | open |
+| OKR | Verification criteria |
+|-----|------------------------|
+| [OKR 4: Every concept project brief is assessed completely, gets a reasoned decision-readiness verdict and is summarized for the Board (#134)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/134) | V1, V2, V4, V5, V8, V9, V10, V15, V17, V18; template revision (KR 4.2) |
+| [OKR 5: Findings reach the project manager as questions and language improvements that never add facts or take effect without approval (#135)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/135) | V3, V6, V7 |
+| [OKR 6: The Definition gate judges like the Portfolio Manager, without organization data reaching the public repo (#136)](https://github.com/Ties-IT-advies/portfolio-mgt-agents/issues/136) | V11, V12, V13, V14, V16 |
 
 ---
 
